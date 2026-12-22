@@ -27,9 +27,8 @@ button{background:#d4af37;border:0;font-weight:bold}
 </div>
 <script>
 const supabaseClient = supabase.createClient(
-"PASTE_PROJECT_URL_HERE",
-"PASTE_PUBLISHABLE_KEY_HERE"
-);
+https://raahpaddjaordalhlmkr.supabase.co
+ sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ
 
 async function signup(){
  const {error}=await supabaseClient.auth.signUp({
