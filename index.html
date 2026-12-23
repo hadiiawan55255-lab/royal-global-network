@@ -4,292 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RGN Admin Dashboard</title>
+<title>RGN | Royal Global Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial;padding:16px}
-.card{max-width:750px;margin:20px auto;background:#122641;border:1px solid #d4af37;border-radius:16px;padding:20px}
+body{margin:0;background:#071426;color:white;font-family:Arial;text-align:center;padding:20px}
+.card{background:#122641;padding:25px;border:1px solid #d4af37;border-radius:15px;max-width:400px;margin:40px auto}
 h1,h2{color:#e7c65a}
-input,textarea{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #d4af37;font-size:15px}
-button{background:#d4af37;color:#071426;border:0;padding:12px;border-radius:8px;font-weight:bold;margin:5px;cursor:pointer}
-.secondary{background:#263d59;color:white}
-.reject{background:#a83232;color:white}
-.product,.customer{border:1px solid #d4af37;padding:12px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
-.product img{width:100%;max-height:180px;object-fit:contain}
-#panel{display:none}
-small{color:#c9d4e3}
+input,button{width:100%;padding:14px;margin:9px 0;border-radius:7px;font-size:15px}
+input{border:1px solid #d4af37}
+button{background:#d4af37;border:0;font-weight:bold}
+.hidden{display:none}
+#message{overflow-wrap:anywhere;color:#e7c65a}
 </style>
 </head>
 <body>
 
 <div class="card" id="loginBox">
 <h1>👑 RGN</h1>
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Email">
+<h2>Royal Global Network</h2>
+<p>Connect • Grow • Earn</p>
+<input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
 <button onclick="login()">Login</button>
 <p id="message"></p>
 </div>
 
-<div id="panel" class="card">
-<h1>👑 RGN Admin Dashboard</h1>
-<p id="adminEmail"></p>
-<button class="secondary" onclick="logout()">Logout</button>
-
-<hr>
-<h2>Customer Approvals</h2>
-<p id="customerStatus">Loading customers...</p>
-<div id="customers"></div>
-
-<hr>
-<h2>Add Product</h2>
-<input id="name" placeholder="Product Name">
-<input id="price" type="number" placeholder="Price">
-<textarea id="description" placeholder="Product Description"></textarea>
-<label>Product Picture</label>
-<input id="picture" type="file" accept="image/*">
-<button onclick="addProduct()">Save Product</button>
+<div class="card hidden" id="dashboard">
+<h1>👑 RGN</h1>
+<h2 id="welcome">Welcome</h2>
 <p id="status"></p>
-
-<hr>
-<h2>Manage Products</h2>
-<div id="products">Loading...</div>
+<p id="account"></p>
+<button onclick="logout()">Logout</button>
 </div>
 
 <script>
-const db=window.supabase.createClient(
-"https://raahpaddjaordalhlmkr.supabase.co",
-"sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
+const db = window.supabase.createClient(
+ "https://raahpaddjaordalhlmkr.supabase.co",
+ "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
 );
+
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+
+ if(!email || password.length<6){
+  msg.innerText="Enter email and password (minimum 6 characters).";
+  return;
+ }
+
+ const {data,error}=await db.auth.signUp({email,password});
+ msg.innerText=error ? error.message :
+ "Account created. Check email confirmation if required.";
+}
 
 async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){
-document.getElementById("message").innerText=error.message;
-return;
-}
-await start(data.user);
-}
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
 
-async function start(user){
-const {data:profile,error}=await db.from("rgn_profiles")
-.select("role").eq("id",user.id).maybeSingle();
+ const {data,error}=await db.auth.signInWithPassword({email,password});
 
-if(error||!profile||profile.role!=="admin"){
-document.getElementById("message").innerText="Admin access not available.";
-await db.auth.signOut();
-return;
+ if(error){msg.innerText=error.message;return;}
+ await showDashboard(data.user);
 }
 
-document.getElementById("loginBox").style.display="none";
-document.getElementById("panel").style.display="block";
-document.getElementById("adminEmail").innerText=user.email;
-loadCustomers();
-loadProducts();
-}
+async function showDashboard(user){
+ const msg=document.getElementById("message");
 
-async function loadCustomers(){
-const area=document.getElementById("customers");
-const status=document.getElementById("customerStatus");
-status.innerText="Loading customers...";
-area.innerHTML="";
+ const {data:profile,error}=await db
+ .from("rgn_profiles")
+ .select("*")
+ .eq("id",user.id)
+ .maybeSingle();
 
-const {data,error}=await db.from("rgn_profiles").select("*");
+ if(error){msg.innerText=error.message;return;}
 
-if(error){
-status.innerText="Error: "+error.message;
-return;
-}
+ if(!profile){
+  msg.innerText="Profile not found. Contact Admin.";
+  return;
+ }
 
-const customers=(data||[]).filter(c=>c.role!=="admin");
-const pending=customers.filter(c=>
-!c.approval_status || c.approval_status==="pending"
-);
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
 
-status.innerText="Total customers: "+customers.length+
-" | Pending approvals: "+pending.length;
+ document.getElementById("welcome").innerText=
+ "Welcome "+(profile.name || user.email);
 
-if(!customers.length){
-area.innerText="No customers registered yet.";
-return;
-}
+ document.getElementById("account").innerText=user.email;
 
-customers.forEach(c=>{
-const div=document.createElement("div");
-div.className="customer";
-
-const heading=document.createElement("h3");
-heading.textContent=c.full_name||c.name||c.username||"Customer";
-div.appendChild(heading);
-
-const details=document.createElement("p");
-details.textContent="ID: "+c.id;
-div.appendChild(details);
-
-const role=document.createElement("p");
-role.textContent="Role: "+(c.role||"customer");
-div.appendChild(role);
-
-const state=document.createElement("p");
-state.textContent="Status: "+(c.approval_status||"pending");
-div.appendChild(state);
-
-if(!c.approval_status||c.approval_status==="pending"){
-const approve=document.createElement("button");
-approve.textContent="Approve";
-approve.onclick=()=>reviewCustomer(c.id,"approved");
-div.appendChild(approve);
-
-const reject=document.createElement("button");
-reject.textContent="Reject";
-reject.className="reject";
-reject.onclick=()=>reviewCustomer(c.id,"rejected");
-div.appendChild(reject);
-}
-
-area.appendChild(div);
-});
-}
-
-async function reviewCustomer(id,newStatus){
-const action=newStatus==="approved"?"Approve":"Reject";
-if(!confirm(action+" this customer?"))return;
-
-const {error}=await db.rpc("rgn_review_customer",{
-customer_id:id,
-new_status:newStatus
-});
-
-if(error){
-alert("Error: "+error.message);
-return;
-}
-
-alert("Customer status updated.");
-loadCustomers();
-}
-
-async function addProduct(){
-const name=document.getElementById("name").value.trim();
-const price=Number(document.getElementById("price").value);
-const description=document.getElementById("description").value;
-const file=document.getElementById("picture").files[0];
-const status=document.getElementById("status");
-
-if(!name||!price||price<0){
-status.innerText="Enter product name and valid price.";
-return;
-}
-
-status.innerText="Saving...";
-let image_url=null;
-
-if(file){
-const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const {error:uploadError}=await db.storage.from("rgn-products").upload(path,file);
-if(uploadError){
-status.innerText=uploadError.message;
-return;
-}
-image_url=db.storage.from("rgn-products").getPublicUrl(path).data.publicUrl;
-}
-
-const {error}=await db.from("rgn_products").insert({
-name,price,description,image_url
-});
-
-if(error){
-status.innerText=error.message;
-return;
-}
-
-status.innerText="Product saved!";
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("description").value="";
-document.getElementById("picture").value="";
-loadProducts();
-}
-
-async function loadProducts(){
-const area=document.getElementById("products");
-const {data,error}=await db.from("rgn_products")
-.select("*").order("created_at",{ascending:false});
-
-if(error){
-area.innerText=error.message;
-return;
-}
-
-area.innerHTML="";
-
-data.forEach(p=>{
-const div=document.createElement("div");
-div.className="product";
-
-if(p.image_url){
-const img=document.createElement("img");
-img.src=p.image_url;
-div.appendChild(img);
-}
-
-const heading=document.createElement("h3");
-heading.textContent=p.name;
-div.appendChild(heading);
-
-const price=document.createElement("p");
-price.textContent="Price: "+p.price;
-div.appendChild(price);
-
-const desc=document.createElement("p");
-desc.textContent=p.description||"";
-div.appendChild(desc);
-
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>editProduct(p);
-div.appendChild(edit);
-
-const del=document.createElement("button");
-del.textContent="Delete";
-del.onclick=()=>deleteProduct(p.id);
-div.appendChild(del);
-
-area.appendChild(div);
-});
-
-if(!data.length)area.innerText="No products added yet.";
-}
-
-async function editProduct(p){
-const name=prompt("Product name:",p.name);
-if(name===null)return;
-const price=prompt("Product price:",p.price);
-if(price===null)return;
-const description=prompt("Description:",p.description||"");
-if(description===null)return;
-
-const {error}=await db.from("rgn_products")
-.update({name,price:Number(price),description}).eq("id",p.id);
-
-if(error){alert(error.message);return;}
-loadProducts();
-}
-
-async function deleteProduct(id){
-if(!confirm("Delete this product?"))return;
-const {error}=await db.from("rgn_products").delete().eq("id",id);
-if(error){alert(error.message);return;}
-loadProducts();
+ if(profile.role==="admin"){
+  document.getElementById("status").innerText="Admin account detected.";
+ }else if(profile.approval_status!=="approved"){
+  document.getElementById("status").innerText="Your account is waiting for Admin approval.";
+ }else{
+  document.getElementById("status").innerText="Your account is approved.";
+ }
 }
 
 async function logout(){
-await db.auth.signOut();
-location.reload();
+ await db.auth.signOut();
+ location.reload();
 }
+
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ if(data.session) await showDashboard(data.session.user);
+}
+
+checkSession();
 </script>
 </body>
 </html>
