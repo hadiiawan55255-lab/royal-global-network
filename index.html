@@ -4,135 +4,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RGN | Royal Global Network</title>
+<title>RGN Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:100%;max-width:420px;background:#10233c;padding:28px;border:1px solid #c9a54b;border-radius:16px}
-h1{text-align:center;color:#e5bd60;margin-top:0}
-p{text-align:center;color:#cbd5e1}
-input{width:100%;padding:14px;margin:9px 0;background:#071426;border:1px solid #52647a;border-radius:8px;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;background:#d6ad51;color:#071426;border:0;border-radius:8px;font-weight:bold;font-size:16px}
-#message{margin-top:18px;line-height:1.6;text-align:center}
+body{margin:0;background:#071426;color:white;font-family:Arial}
+header{padding:20px;background:#10233c;border-bottom:2px solid #d6ad51}
+h1{color:#e5bd60;margin:0}
+header p{color:#ccc;margin-bottom:0}
+main{padding:18px;max-width:1000px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.card{background:#10233c;border:1px solid #b99543;border-radius:12px;padding:18px;margin-bottom:15px}
+.card h3{color:#e5bd60;margin-top:0}
+.card p{color:#cbd5e1}
+button{background:#d6ad51;color:#071426;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 3px;cursor:pointer}
+#message{color:#e5bd60;margin:15px 0}
 </style>
 </head>
 <body>
+<header>
+<h1>RGN ADMIN</h1>
+<p>Royal Global Network — Control Panel</p>
+</header>
 
-<div class="card">
-<h1>RGN</h1>
-<p>Royal Global Network</p>
+<main>
+<div id="message">Checking admin access...</div>
 
-<input id="email" type="email" placeholder="Email Address">
-<input id="password" type="password" placeholder="Password">
+<div id="dashboard" hidden>
+<h2>Admin Dashboard</h2>
 
-<button onclick="signup()">Create Account</button>
-<button onclick="login()">Login</button>
-
-<div id="message">Welcome to RGN</div>
+<div class="grid">
+<div class="card"><h3>Customers</h3><p>Customer Management</p><button onclick="show('customers')">Open</button></div>
+<div class="card"><h3>Approvals</h3><p>Approve new accounts</p><button onclick="show('approvals')">Open</button></div>
+<div class="card"><h3>Products</h3><p>Manage products</p><button onclick="show('products')">Open</button></div>
+<div class="card"><h3>Orders</h3><p>Manage orders</p><button onclick="show('orders')">Open</button></div>
+<div class="card"><h3>Wallet</h3><p>Wallet management</p><button onclick="show('wallet')">Open</button></div>
+<div class="card"><h3>Withdrawals</h3><p>Withdrawal requests</p><button onclick="show('withdrawals')">Open</button></div>
+<div class="card"><h3>Commissions</h3><p>Commission management</p><button onclick="show('commissions')">Open</button></div>
+<div class="card"><h3>Settings</h3><p>Website settings</p><button onclick="show('settings')">Open</button></div>
 </div>
 
+<div class="card">
+<h3 id="sectionTitle">Welcome, Admin</h3>
+<p id="sectionText">Select a section above to continue.</p>
+</div>
+
+<button onclick="logout()">Logout</button>
+</div>
+</main>
+
 <script>
-const supabaseClient = window.supabase.createClient(
-  "https://raahpaddjaordalhlmkr.supabase.co",
-  "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
+const db = window.supabase.createClient(
+ "https://raahpaddjaordalhlmkr.supabase.co",
+ "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
 );
 
-function showMessage(text){
-  document.getElementById("message").textContent = text;
+async function start(){
+ const {data,error}=await db.auth.getSession();
+ if(error || !data.session){
+  document.getElementById("message").textContent="Please login first.";
+  return;
+ }
+
+ const {data:profile,error:profileError}=await db
+  .from("rgn_profiles")
+  .select("role")
+  .eq("id",data.session.user.id)
+  .maybeSingle();
+
+ if(profileError){
+  document.getElementById("message").textContent="Profile error: "+profileError.message;
+  return;
+ }
+
+ if(!profile || profile.role!=="admin"){
+  document.getElementById("message").textContent="Access denied. Admin account required.";
+  return;
+ }
+
+ document.getElementById("message").textContent="Admin access verified.";
+ document.getElementById("dashboard").hidden=false;
 }
 
-async function signup(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    showMessage("Please enter email and password.");
-    return;
-  }
-
-  showMessage("Creating account...");
-
-  const {data,error} = await supabaseClient.auth.signUp({
-    email:email,
-    password:password
-  });
-
-  if(error){
-    showMessage(error.message);
-    return;
-  }
-
-  showMessage("Account created. Please check your email for confirmation, then login.");
+function show(section){
+ const names={
+ customers:"Customer Management",
+ approvals:"Customer Approval",
+ products:"Product Management",
+ orders:"Order Management",
+ wallet:"Wallet Management",
+ withdrawals:"Withdrawal Requests",
+ commissions:"Commission Management",
+ settings:"Website Settings"
+ };
+ document.getElementById("sectionTitle").textContent=names[section];
+ document.getElementById("sectionText").textContent=
+ "This section is ready for its database features. We will connect it in the next steps.";
 }
 
-async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    showMessage("Please enter email and password.");
-    return;
-  }
-
-  showMessage("Logging in...");
-
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-    email:email,
-    password:password
-  });
-
-  if(error){
-    showMessage(error.message);
-    return;
-  }
-
-  await openDashboard(data.user.id);
+async function logout(){
+ await db.auth.signOut();
+ window.location.href="index.html";
 }
 
-async function openDashboard(userId){
-  showMessage("Checking account...");
-
-  const {data:profile,error} = await supabaseClient
-    .from("rgn_profiles")
-    .select("role, approval_status")
-    .eq("id",userId)
-    .maybeSingle();
-
-  if(error){
-    showMessage("Profile error: " + error.message);
-    return;
-  }
-
-  if(!profile){
-    showMessage("Your profile is not created yet. Please contact Admin.");
-    return;
-  }
-
-  if(profile.role === "admin"){
-    window.location.href = "admin.html";
-    return;
-  }
-
-  if(profile.approval_status === "approved"){
-    window.location.href = "customer.html";
-    return;
-  }
-
-  showMessage("Your account is waiting for Admin approval.");
-}
-
-async function checkSession(){
-  const {data} = await supabaseClient.auth.getSession();
-
-  if(data.session){
-    await openDashboard(data.session.user.id);
-  }
-}
-
-checkSession();
+start();
 </script>
-
 </body>
 </html>
-
