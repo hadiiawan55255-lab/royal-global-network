@@ -8,13 +8,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
-header{background:#10233c;padding:18px;border-bottom:2px solid #d6ad51;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{color:#e5bd60;margin:0;font-size:23px}
-h2{color:#e5bd60;font-size:20px}
+body{margin:0;background:#071426;color:white;font-family:Arial}
+header{background:#10233c;padding:18px;border-bottom:2px solid #d6ad51;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1,h2,h3{color:#e5bd60}
 button{background:#d6ad51;color:#071426;border:0;padding:11px 14px;border-radius:7px;font-weight:bold;cursor:pointer;margin:3px}
 .danger{background:#a83232;color:white}
-.secondary{background:#29435f;color:white}
 main{padding:15px;max-width:1200px;margin:auto}
 nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
 nav button{background:#193451;color:white}
@@ -22,7 +20,7 @@ nav button.active{background:#d6ad51;color:#071426}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .card,.panel{background:#10233c;border:1px solid #29425f;border-radius:10px;padding:15px;margin-bottom:14px}
 .card small{color:#b9c8d8}
-.card strong{display:block;color:#e5bd60;font-size:25px;margin-top:8px}
+.card strong{display:block;color:#e5bd60;font-size:24px;margin-top:8px}
 input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;background:#071426;border:1px solid #49617c;border-radius:6px;color:white}
 label{color:#d7e0e9;font-size:14px}
 table{width:100%;border-collapse:collapse;min-width:650px}
@@ -59,6 +57,9 @@ th{color:#e5bd60}
 <nav>
 <button class="active" onclick="showSection('home',this)">Dashboard</button>
 <button onclick="showSection('customers',this)">Customers</button>
+<button onclick="showSection('income',this)">Manage Income</button>
+<button onclick="showSection('sendPayment',this)">Send Payment</button>
+<button onclick="showSection('paymentHistory',this)">Payment History</button>
 <button onclick="showSection('products',this)">Products</button>
 <button onclick="showSection('orders',this)">Orders</button>
 <button onclick="showSection('wallets',this)">Wallets</button>
@@ -79,6 +80,83 @@ th{color:#e5bd60}
 <h2>Customer Management</h2>
 <button onclick="loadCustomers()">Refresh Customers</button>
 <div id="customersData" class="tablewrap"></div>
+</section>
+
+<section id="income" class="panel hidden">
+<h2>Manage Customer Income</h2>
+<p class="muted">یہاں کسٹمر کے اکاؤنٹ میں آمدنی کا ریکارڈ شامل کریں۔</p>
+
+<label>Select Customer</label>
+<select id="incomeCustomer">
+<option value="">Loading customers...</option>
+</select>
+
+<label>Income Amount (Rs.)</label>
+<input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+
+<label>Income Type</label>
+<select id="incomeType">
+<option value="">Select Income Type</option>
+<option value="Referral">Referral Income</option>
+<option value="Team">Team Income</option>
+<option value="Sales">Sales Income</option>
+<option value="Bonus">Bonus</option>
+<option value="Other">Other Income</option>
+</select>
+
+<label>Description</label>
+<textarea id="incomeDescription" placeholder="Income details"></textarea>
+
+<button onclick="addIncome()">Add Customer Income</button>
+<p id="incomeMessage" class="muted"></p>
+
+<h3>Income Records</h3>
+<button onclick="loadIncomeHistory()">Refresh Income</button>
+<div id="incomeData" class="tablewrap"></div>
+</section>
+
+<section id="sendPayment" class="panel hidden">
+<h2>Send Payment to Customer</h2>
+<p class="muted">پہلے JazzCash یا Easypaisa سے حقیقی رقم منتقل کریں، پھر یہاں Paid منتخب کرکے ریکارڈ محفوظ کریں۔</p>
+
+<label>Select Customer</label>
+<select id="payCustomer">
+<option value="">Loading customers...</option>
+</select>
+
+<label>Payment Amount (Rs.)</label>
+<input id="payAmount" type="number" min="0.01" step="0.01" placeholder="Enter payment amount">
+
+<label>Payment Method</label>
+<select id="payMethod">
+<option value="">Select Method</option>
+<option value="JazzCash">JazzCash</option>
+<option value="Easypaisa">Easypaisa</option>
+</select>
+
+<label>Customer Account Number</label>
+<input id="payAccount" placeholder="JazzCash / Easypaisa account number">
+
+<label>Transaction ID</label>
+<input id="payTransaction" placeholder="Transaction ID (if available)">
+
+<label>Payment Status</label>
+<select id="payStatus">
+<option value="pending">Not Sent / Pending</option>
+<option value="paid">Paid / Transfer Completed</option>
+</select>
+
+<label>Description</label>
+<textarea id="payDescription" placeholder="Payment details"></textarea>
+
+<button onclick="sendCustomerPayment()">Save Payment Record</button>
+<p id="payMessage" class="muted"></p>
+</section>
+
+<section id="paymentHistory" class="panel hidden">
+<h2>Customer Payment History</h2>
+<button onclick="loadCustomerPayments()">Refresh History</button>
+<div id="customerPaymentsData" class="tablewrap"></div>
 </section>
 
 <section id="products" class="panel hidden">
@@ -153,264 +231,341 @@ const SUPABASE_KEY="sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function message(t){
- document.getElementById("message").textContent=t;
+document.getElementById("message").textContent=t;
 }
 
 function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"
+}[c]));
+}
+
+function money(v){
+return "Rs. "+Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2});
 }
 
 async function start(){
- const {data:{session},error}=await db.auth.getSession();
+const {data:{session},error}=await db.auth.getSession();
 
- if(error||!session){
-  message("Please login first. Opening login page...");
-  setTimeout(()=>location.href="index.html",1500);
-  return;
- }
+if(error||!session){
+message("Please login first. Opening login page...");
+setTimeout(()=>location.href="index.html",1500);
+return;
+}
 
- const {data:profile,error:profileError}=await db
- .from("rgn_profiles")
- .select("role,approval_status")
- .eq("id",session.user.id)
- .maybeSingle();
+const {data:profile,error:profileError}=await db
+.from("rgn_profiles")
+.select("role,approval_status")
+.eq("id",session.user.id)
+.maybeSingle();
 
- if(profileError||!profile||profile.role!=="admin"){
-  message("Admin access denied. Login with admin account.");
-  return;
- }
+if(profileError||!profile||profile.role!=="admin"){
+message("Admin access denied. Login with admin account.");
+return;
+}
 
- document.getElementById("dashboard").classList.remove("hidden");
- message("Admin account connected successfully.");
- await refreshDashboard();
+document.getElementById("dashboard").classList.remove("hidden");
+message("Admin account connected successfully.");
+await refreshDashboard();
+await loadCustomerOptions();
 }
 
 async function logout(){
- await db.auth.signOut();
- location.href="index.html";
+await db.auth.signOut();
+location.href="index.html";
 }
 
 function showSection(id,btn){
- document.querySelectorAll("main .panel").forEach(s=>s.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
+document.querySelectorAll("main .panel").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
 
- if(id==="customers")loadCustomers();
- if(id==="products")loadProducts();
- if(id==="orders")loadTable("rgn_orders","ordersData");
- if(id==="wallets"){
-  loadTable("rgn_wallets","walletsData");
-  loadTable("rgn_wallet_transactions","walletTransactionsData");
- }
- if(id==="withdrawals")loadTable("rgn_withdrawals","withdrawalsData");
- if(id==="commissions"){
-  loadCommissionSettings();
-  loadTable("rgn_commissions","commissionRecords");
- }
- if(id==="payments")loadPayments();
- if(id==="notifications")loadTable("rgn_notifications","notificationsData");
+if(id==="customers")loadCustomers();
+if(id==="income"){loadCustomerOptions();loadIncomeHistory();}
+if(id==="sendPayment")loadCustomerOptions();
+if(id==="paymentHistory")loadCustomerPayments();
+if(id==="products")loadProducts();
+if(id==="orders")loadTable("rgn_orders","ordersData");
+if(id==="wallets"){
+loadTable("rgn_wallets","walletsData");
+loadTable("rgn_wallet_transactions","walletTransactionsData");
+}
+if(id==="withdrawals")loadTable("rgn_withdrawals","withdrawalsData");
+if(id==="commissions"){
+loadCommissionSettings();
+loadTable("rgn_commissions","commissionRecords");
+}
+if(id==="payments")loadPayments();
+if(id==="notifications")loadTable("rgn_notifications","notificationsData");
 }
 
 async function countRows(table){
- const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
- return error?"—":(count??0);
+const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+return error?"—":(count??0);
 }
 
 async function refreshDashboard(){
- document.getElementById("totalCustomers").textContent=await countRows("rgn_profiles");
- const {count,error}=await db.from("rgn_profiles")
- .select("*",{count:"exact",head:true})
- .eq("approval_status","pending");
- document.getElementById("pendingCustomers").textContent=error?"—":(count??0);
- document.getElementById("totalProducts").textContent=await countRows("rgn_products");
- document.getElementById("totalOrders").textContent=await countRows("rgn_orders");
- document.getElementById("totalWithdrawals").textContent=await countRows("rgn_withdrawals");
- document.getElementById("totalPayments").textContent=await countRows("rgn_payment_requests");
+document.getElementById("totalCustomers").textContent=await countRows("rgn_profiles");
+
+const {count,error}=await db.from("rgn_profiles")
+.select("*",{count:"exact",head:true})
+.eq("approval_status","pending");
+
+document.getElementById("pendingCustomers").textContent=error?"—":(count??0);
+document.getElementById("totalProducts").textContent=await countRows("rgn_products");
+document.getElementById("totalOrders").textContent=await countRows("rgn_orders");
+document.getElementById("totalWithdrawals").textContent=await countRows("rgn_withdrawals");
+document.getElementById("totalPayments").textContent=await countRows("rgn_payment_requests");
+}
+
+async function loadCustomerOptions(){
+const selects=["incomeCustomer","payCustomer"];
+
+selects.forEach(id=>{
+document.getElementById(id).innerHTML='<option value="">Loading customers...</option>';
+});
+
+const {data,error}=await db.from("rgn_profiles")
+.select("id,name,full_name,email,role")
+.neq("role","admin")
+.order("created_at",{ascending:false})
+.limit(500);
+
+if(error){
+selects.forEach(id=>{
+document.getElementById(id).innerHTML='<option value="">Error loading customers</option>';
+});
+return;
+}
+
+selects.forEach(id=>{
+const el=document.getElementById(id);
+el.innerHTML='<option value="">Select Customer</option>';
+
+(data||[]).forEach(p=>{
+const option=document.createElement("option");
+option.value=p.id;
+option.textContent=(p.full_name||p.name||"Customer")+" — "+(p.email||p.id);
+el.appendChild(option);
+});
+});
 }
 
 async function loadCustomers(){
- const box=document.getElementById("customersData");
- box.textContent="Loading...";
- const {data,error}=await db.from("rgn_profiles")
- .select("*").order("created_at",{ascending:false}).limit(100);
+const box=document.getElementById("customersData");
+box.textContent="Loading...";
 
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent="No customer records found.";return;}
+const {data,error}=await db.from("rgn_profiles")
+.select("*").order("created_at",{ascending:false}).limit(100);
 
- box.innerHTML="<table><tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
- data.map(p=>`<tr>
- <td>${safe(p.id)}</td>
- <td>${safe(p.full_name||p.name||"—")}</td>
- <td>${safe(p.email||"—")}</td>
- <td>${safe(p.role||"—")}</td>
- <td>${safe(p.approval_status||"—")}</td>
- <td>${p.role!=="admin"&&p.approval_status!=="approved"?
- `<button onclick="approveCustomer('${safe(p.id)}')">Approve</button>`:"—"}</td>
- </tr>`).join("")+"</table>";
+if(error){box.textContent=error.message;return;}
+if(!data.length){box.textContent="No customer records found.";return;}
+
+box.innerHTML="<table><tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
+data.map(p=>`<tr>
+<td>${safe(p.id)}</td>
+<td>${safe(p.full_name||p.name||"—")}</td>
+<td>${safe(p.email||"—")}</td>
+<td>${safe(p.role||"—")}</td>
+<td>${safe(p.approval_status||"—")}</td>
+<td>${p.role!=="admin"&&p.approval_status!=="approved"?
+`<button onclick="approveCustomer('${safe(p.id)}')">Approve</button>`:"—"}</td>
+</tr>`).join("")+"</table>";
 }
 
 async function approveCustomer(id){
- if(!confirm("Approve this customer?"))return;
- const {error}=await db.from("rgn_profiles")
- .update({approval_status:"approved"}).eq("id",id);
- if(error){alert(error.message);return;}
- alert("Customer approved.");
- loadCustomers();
- refreshDashboard();
+if(!confirm("Approve this customer?"))return;
+const {error}=await db.from("rgn_profiles")
+.update({approval_status:"approved"}).eq("id",id);
+if(error){alert(error.message);return;}
+alert("Customer approved.");
+loadCustomers();
+refreshDashboard();
+}
+
+/* ADD INCOME */
+async function addIncome(){
+const customer=document.getElementById("incomeCustomer").value;
+const amount=Number(document.getElementById("incomeAmount").value);
+const type=document.getElementById("incomeType").value;
+const description=document.getElementById("incomeDescription").value.trim();
+const result=document.getElementById("incomeMessage");
+
+if(!customer||!amount||amount<=0||!type){
+result.textContent="Select customer, income type and enter a valid amount.";
+return;
+}
+
+result.textContent="Saving income...";
+
+const {error}=await db.from("rgn_income_records").insert({
+customer_id:customer,
+amount:amount,
+income_type:type,
+description:description||null
+});
+
+if(error){
+result.textContent="Income not saved: "+error.message;
+return;
+}
+
+result.textContent="Income record saved successfully.";
+document.getElementById("incomeAmount").value="";
+document.getElementById("incomeType").value="";
+document.getElementById("incomeDescription").value="";
+
+await loadIncomeHistory();
+}
+
+/* INCOME HISTORY */
+async function loadIncomeHistory(){
+const box=document.getElementById("incomeData");
+box.textContent="Loading income records...";
+
+const {data,error}=await db.from("rgn_income_records")
+.select("*").order("created_at",{ascending:false}).limit(200);
+
+if(error){box.textContent=error.message;return;}
+if(!data.length){box.textContent="No income records found.";return;}
+
+box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Date</th></tr>"+
+data.map(r=>`<tr>
+<td>${safe(r.customer_id)}</td>
+<td>${money(r.amount)}</td>
+<td>${safe(r.income_type)}</td>
+<td>${safe(r.description||"—")}</td>
+<td>${safe(r.created_at)}</td>
+</tr>`).join("")+"</table>";
+}
+
+/* RECORD CUSTOMER PAYMENT */
+async function sendCustomerPayment(){
+const customer=document.getElementById("payCustomer").value;
+const amount=Number(document.getElementById("payAmount").value);
+const method=document.getElementById("payMethod").value;
+const account=document.getElementById("payAccount").value.trim();
+const transaction=document.getElementById("payTransaction").value.trim();
+const status=document.getElementById("payStatus").value;
+const description=document.getElementById("payDescription").value.trim();
+const result=document.getElementById("payMessage");
+
+if(!customer||!amount||amount<=0||!method||!account){
+result.textContent="Select customer, amount, payment method and account number.";
+return;
+}
+
+if(status==="paid"&&!confirm("Confirm that the money has actually been transferred to this customer?")){
+return;
+}
+
+result.textContent="Saving payment record...";
+
+const {error}=await db.from("rgn_customer_payments").insert({
+customer_id:customer,
+amount:amount,
+payment_method:method,
+account_number:account,
+transaction_id:transaction||null,
+status:status,
+description:description||null
+});
+
+if(error){
+result.textContent="Payment record not saved: "+error.message;
+return;
+}
+
+result.textContent="Payment record saved successfully.";
+
+document.getElementById("payAmount").value="";
+document.getElementById("payMethod").value="";
+document.getElementById("payAccount").value="";
+document.getElementById("payTransaction").value="";
+document.getElementById("payDescription").value="";
+
+await loadCustomerPayments();
+}
+
+/* PAYMENT HISTORY */
+async function loadCustomerPayments(){
+const box=document.getElementById("customerPaymentsData");
+box.textContent="Loading payment history...";
+
+const {data,error}=await db.from("rgn_customer_payments")
+.select("*").order("created_at",{ascending:false}).limit(200);
+
+if(error){box.textContent=error.message;return;}
+if(!data.length){box.textContent="No customer payments found.";return;}
+
+box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr>"+
+data.map(p=>`<tr>
+<td>${safe(p.customer_id)}</td>
+<td>${money(p.amount)}</td>
+<td>${safe(p.payment_method)}</td>
+<td>${safe(p.account_number)}</td>
+<td>${safe(p.transaction_id||"—")}</td>
+<td>${safe(p.status)}</td>
+<td>${safe(p.created_at)}</td>
+</tr>`).join("")+"</table>";
 }
 
 async function loadProducts(){
- const box=document.getElementById("productsData");
- box.textContent="Loading...";
- const {data,error}=await db.from("rgn_products")
- .select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent="No products added yet.";return;}
+const box=document.getElementById("productsData");
+box.textContent="Loading...";
 
- box.innerHTML="<table><tr><th>Image</th><th>Name</th><th>Price</th><th>Action</th></tr>"+
- data.map(p=>`<tr>
- <td>${p.image_url?`<img class="product-image" src="${safe(p.image_url)}" alt="">`:"—"}</td>
- <td>${safe(p.name||"—")}</td>
- <td>Rs. ${safe(p.price??0)}</td>
- <td><button class="danger" onclick="deleteProduct('${safe(p.id)}')">Delete</button></td>
- </tr>`).join("")+"</table>";
+const {data,error}=await db.from("rgn_products")
+.select("*").order("created_at",{ascending:false});
+
+if(error){box.textContent=error.message;return;}
+if(!data.length){box.textContent="No products added yet.";return;}
+
+box.innerHTML="<table><tr><th>Image</th><th>Name</th><th>Price</th><th>Action</th></tr>"+
+data.map(p=>`<tr>
+<td>${p.image_url?`<img class="product-image" src="${safe(p.image_url)}" alt="">`:"—"}</td>
+<td>${safe(p.name||"—")}</td>
+<td>${money(p.price??0)}</td>
+<td><button class="danger" onclick="deleteProduct('${safe(p.id)}')">Delete</button></td>
+</tr>`).join("")+"</table>";
 }
 
 document.getElementById("productForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const product={
-  name:document.getElementById("productName").value.trim(),
-  price:Number(document.getElementById("productPrice").value),
-  image_url:document.getElementById("productImage").value.trim()||null
- };
- const {error}=await db.from("rgn_products").insert(product);
- if(error){alert(error.message);return;}
- alert("Product added successfully.");
- e.target.reset();
- loadProducts();
- refreshDashboard();
+e.preventDefault();
+
+const product={
+name:document.getElementById("productName").value.trim(),
+price:Number(document.getElementById("productPrice").value),
+image_url:document.getElementById("productImage").value.trim()||null
+};
+
+const {error}=await db.from("rgn_products").insert(product);
+if(error){alert(error.message);return;}
+
+alert("Product added successfully.");
+e.target.reset();
+loadProducts();
+refreshDashboard();
 });
 
 async function deleteProduct(id){
- if(!confirm("Delete this product?"))return;
- const {error}=await db.from("rgn_products").delete().eq("id",id);
- if(error){alert(error.message);return;}
- alert("Product deleted.");
- loadProducts();
- refreshDashboard();
+if(!confirm("Delete this product?"))return;
+const {error}=await db.from("rgn_products").delete().eq("id",id);
+if(error){alert(error.message);return;}
+alert("Product deleted.");
+loadProducts();
+refreshDashboard();
 }
 
 async function loadTable(table,elementId){
- const box=document.getElementById(elementId);
- box.textContent="Loading...";
- const {data,error}=await db.from(table).select("*").limit(100);
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent="No records found.";return;}
+const box=document.getElementById(elementId);
+box.textContent="Loading...";
 
- const columns=Object.keys(data[0]);
- box.innerHTML="<table><tr>"+columns.map(c=>`<th>${safe(c)}</th>`).join("")+"</tr>"+
- data.map(row=>"<tr>"+columns.map(c=>
- `<td>${safe(typeof row[c]==="object"?JSON.stringify(row[c]):row[c])}</td>`
- ).join("")+"</tr>").join("")+"</table>";
-}
+const {data,error}=await db.from(table).select("*").limit(100);
+if(error){box.textContent=error.message;return;}
+if(!data.length){box.textContent="No records found.";return;}
 
-async function loadCommissionSettings(){
- const box=document.getElementById("commissionSettings");
- box.textContent="Loading...";
- const {data,error}=await db.from("rgn_commission_settings")
- .select("*").order("generation");
- if(error){box.textContent=error.message;return;}
- box.innerHTML=data.map(item=>`
- <label>Generation ${safe(item.generation)} commission rate (%)</label>
- <input type="number" min="0" max="100" step="0.01"
- id="rate${safe(item.generation)}" value="${safe(item.commission_rate)}">
- `).join("");
-}
-
-async function saveCommissions(){
- for(let generation=1;generation<=5;generation++){
-  const field=document.getElementById("rate"+generation);
-  if(!field)continue;
-  const rate=Number(field.value);
-  if(!Number.isFinite(rate)||rate<0||rate>100){
-   alert("Enter a rate between 0 and 100.");
-   return;
-  }
-  const {error}=await db.from("rgn_commission_settings")
-  .update({commission_rate:rate,updated_at:new Date().toISOString()})
-  .eq("generation",generation);
-  if(error){alert(error.message);return;}
- }
- alert("Commission settings saved.");
-}
-
-async function loadPayments(){
- const box=document.getElementById("paymentsData");
- box.textContent="Loading payment requests...";
-
- const {data,error}=await db.from("rgn_payment_requests")
- .select("*").order("created_at",{ascending:false}).limit(100);
-
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent="No payment requests found.";return;}
-
- box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Action</th></tr>"+
- data.map(p=>`<tr>
- <td>${safe(p.customer_id)}</td>
- <td>Rs. ${safe(p.amount)}</td>
- <td>${safe(p.payment_method)}</td>
- <td>${safe(p.transaction_id)}</td>
- <td>${safe(p.status)}</td>
- <td>${p.status==="pending"?
- `<button onclick="reviewPayment(${Number(p.id)},'approved')">Approve</button>
- <button class="danger" onclick="reviewPayment(${Number(p.id)},'rejected')">Reject</button>`:"Reviewed"}</td>
- </tr>`).join("")+"</table>";
-}
-
-async function reviewPayment(id,status){
- const action=status==="approved"?"approve":"reject";
- if(!confirm("Are you sure you want to "+action+" this payment request?"))return;
-
- const {data,error}=await db.from("rgn_payment_requests")
- .update({
-  status:status,
-  reviewed_at:new Date().toISOString()
- })
- .eq("id",id)
- .eq("status","pending")
- .select("id");
-
- if(error){alert(error.message);return;}
- if(!data||!data.length){
-  alert("Request was not updated. Refresh and check its current status.");
-  return;
- }
-
- alert("Payment request "+status+". Note: Wallet balance has not been changed.");
- loadPayments();
- refreshDashboard();
-}
-
-async function sendNotification(){
- const customer=document.getElementById("notificationCustomer").value.trim();
- const msg=document.getElementById("notificationMessage").value.trim();
- if(!customer||!msg){alert("Enter customer ID and message.");return;}
-
- const {error}=await db.from("rgn_notifications").insert({
-  customer_id:customer,
-  message:msg
- });
- if(error){alert(error.message);return;}
-
- alert("Notification sent.");
- document.getElementById("notificationMessage").value="";
- loadTable("rgn_notifications","notificationsData");
-}
-
-start();
-</script>
-</body>
-</html>
+const columns=Object.keys(data[0]);
+box.innerHTML="<table><tr>"+columns.map(c=>`<th>${safe(c)}</th>`).join("")+"</tr>"+
+data.map(row=>"<tr>"+columns.map(c=>
+`<td>${safe(typeof row[c]==="object"?JSON.stringify(row[c]):ro
