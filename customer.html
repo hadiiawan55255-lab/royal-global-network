@@ -8,150 +8,214 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
-header{background:#102746;padding:20px;border-bottom:2px solid #c9a449}
-h1{color:#e6c36a;margin:0}
-main{max-width:950px;margin:auto;padding:20px}
-.card{background:#102746;padding:18px;border-radius:14px;margin:15px 0;border:1px solid #294568}
-input,button{padding:12px;border-radius:8px;border:0;margin:6px 0;width:100%}
-button{background:#d5ad51;color:#071426;font-weight:bold;cursor:pointer}
-.secondary{background:#294568;color:white}
-.product{border:1px solid #456080;padding:12px;border-radius:10px;margin:10px 0}
-.product img{width:100%;max-height:190px;object-fit:contain;border-radius:8px}
-small{color:#b9c8d9}
-.hidden{display:none}
+body{margin:0;background:#071426;color:white;font-family:Arial}
+header{padding:20px;background:#10233c;border-bottom:2px solid #d6ad51}
+h1{color:#e5bd60;margin:0}
+main{padding:16px;max-width:950px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:#10233c;border:1px solid #b99543;border-radius:12px;padding:16px;margin-bottom:14px}
+h3{color:#e5bd60;margin-top:0}
+button{background:#d6ad51;color:#071426;border:0;padding:12px;border-radius:8px;font-weight:bold;margin:5px;cursor:pointer}
+input{width:100%;padding:12px;border-radius:7px;border:1px solid #d6ad51;margin:7px 0}
+.section{display:none}
+.section.active{display:block}
+#message{color:#e5bd60;padding:12px}
+.item{padding:10px;border-bottom:1px solid #52647a}
 </style>
 </head>
 <body>
 <header>
-<h1>👑 RGN Customer Dashboard</h1>
-<small>Royal Global Network • Connect • Grow • Earn</small>
+<h1>👑 RGN CUSTOMER</h1>
+<p>Royal Global Network</p>
 </header>
-
 <main>
-<section id="loginBox" class="card">
-<h2>Customer Login</h2>
-<input id="email" type="email" placeholder="Your Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p id="loginMessage"></p>
-</section>
-
-<section id="dashboard" class="hidden">
+<div id="message">Checking your account...</div>
+<div id="dashboard" hidden>
 <div class="card">
-<h2>Welcome to RGN</h2>
-<p id="customerName">Customer</p>
-<p>Account Status: <b id="status">Loading...</b></p>
-<button class="secondary" onclick="logout()">Logout</button>
+<h3>Welcome to RGN</h3>
+<p id="userEmail"></p>
 </div>
 
-<div class="card">
-<h2>My Products</h2>
-<p><small>Products and prices published by RGN Admin</small></p>
-<div id="products">Loading products...</div>
+<div class="grid">
+<div class="card"><h3>My Profile</h3><button onclick="openSection('profile')">Open</button></div>
+<div class="card"><h3>Referral Link</h3><button onclick="openSection('referral')">Open</button></div>
+<div class="card"><h3>My Team</h3><button onclick="openSection('team')">Open</button></div>
+<div class="card"><h3>Products</h3><button onclick="openSection('products')">Open</button></div>
+<div class="card"><h3>My Orders</h3><button onclick="openSection('orders')">Open</button></div>
+<div class="card"><h3>My Earnings</h3><button onclick="openSection('earnings')">Open</button></div>
+<div class="card"><h3>My Wallet</h3><button onclick="openSection('wallet')">Open</button></div>
+<div class="card"><h3>Withdraw</h3><button onclick="openSection('withdraw')">Open</button></div>
+<div class="card"><h3>Notifications</h3><button onclick="openSection('notifications')">Open</button></div>
 </div>
 
-<div class="card">
-<h2>My Account</h2>
-<p>Your RGN customer account is connected.</p>
-<p id="accountEmail"></p>
+<div id="profile" class="card section">
+<h3>My Profile</h3>
+<p id="profileInfo"></p>
 </div>
-</section>
+
+<div id="referral" class="card section">
+<h3>My Referral Link</h3>
+<input id="refLink" readonly>
+<button onclick="copyReferral()">Copy Link</button>
+<button onclick="shareReferral()">Share Link</button>
+</div>
+
+<div id="team" class="card section">
+<h3>My Team</h3>
+<button onclick="loadTeam()">Load Team</button>
+<div id="teamList"></div>
+</div>
+
+<div id="products" class="card section">
+<h3>Available Products</h3>
+<button onclick="loadProducts()">Load Products</button>
+<div id="productList"></div>
+</div>
+
+<div id="orders" class="card section">
+<h3>My Orders</h3>
+<button onclick="loadTable('rgn_orders','orderList')">Load Orders</button>
+<div id="orderList"></div>
+</div>
+
+<div id="earnings" class="card section">
+<h3>My Earnings</h3>
+<button onclick="loadTable('rgn_commissions','earningList')">Load Earnings</button>
+<div id="earningList"></div>
+</div>
+
+<div id="wallet" class="card section">
+<h3>My Wallet</h3>
+<button onclick="loadTable('rgn_wallets','walletList')">Load Wallet</button>
+<div id="walletList"></div>
+<button onclick="loadTable('rgn_wallet_transactions','transactionList')">Wallet Transactions</button>
+<div id="transactionList"></div>
+</div>
+
+<div id="withdraw" class="card section">
+<h3>Withdrawal Request</h3>
+<input id="withdrawAmount" type="number" placeholder="Enter amount">
+<input id="withdrawMethod" placeholder="Payment method">
+<input id="withdrawAccount" placeholder="Account number">
+<button onclick="requestWithdrawal()">Submit Request</button>
+</div>
+
+<div id="notifications" class="card section">
+<h3>Notifications</h3>
+<button onclick="loadTable('rgn_notifications','notificationList')">Load Notifications</button>
+<div id="notificationList"></div>
+</div>
+
+<button onclick="logout()">Logout</button>
+</div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://raahpaddjaordalhlmkr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
+const db=window.supabase.createClient(
+"https://raahpaddjaordalhlmkr.supabase.co",
+"sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
+);
+let user=null;
+let profile=null;
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function msg(t){document.getElementById("message").textContent=t}
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("loginMessage");
- if(!email || !password){msg.textContent="Enter email and password.";return;}
- msg.textContent="Logging in...";
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
- await startDashboard();
+async function start(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){msg("Please login first.");return}
+ user=data.session.user;
+ document.getElementById("userEmail").textContent=user.email;
+
+ const {data:p,error:e}=await db.from("rgn_profiles")
+ .select("*").eq("id",user.id).maybeSingle();
+
+ if(e){msg("Profile error: "+e.message);return}
+ if(!p){msg("Customer profile not found.");return}
+ profile=p;
+
+ if(p.role==="admin"){msg("Please open Admin Dashboard.");return}
+ if(p.approval_status!=="approved"){msg("Your account is waiting for Admin approval.");return}
+
+ msg("Customer account verified.");
+ document.getElementById("dashboard").hidden=false;
+ document.getElementById("profileInfo").textContent=
+ "Email: "+user.email+" | Account: "+p.approval_status;
+
+ const code=p.referral_code||"";
+ document.getElementById("refLink").value=
+ location.origin+location.pathname.replace(/customer\.html$/,"")+"?ref="+encodeURIComponent(code);
 }
 
-async function startDashboard(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
+function openSection(id){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
 
- const {data:profile,error}=await db
- .from("rgn_profiles")
- .select("*")
- .eq("id",user.id)
- .maybeSingle();
+async function copyReferral(){
+ const link=document.getElementById("refLink").value;
+ try{await navigator.clipboard.writeText(link);msg("Referral link copied.")}
+ catch(e){msg("Please copy the link manually.")}
+}
 
- if(error){alert("Profile error: "+error.message);return;}
- if(!profile){alert("Customer profile not found. Please contact Admin.");return;}
- if(profile.role==="admin"){
-   alert("Please use the Admin Dashboard.");
-   await db.auth.signOut();
-   return;
- }
+async function shareReferral(){
+ const link=document.getElementById("refLink").value;
+ if(navigator.share){await navigator.share({title:"Join RGN",url:link})}
+ else{copyReferral()}
+}
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("customerName").textContent=
-   profile.full_name || profile.name || profile.username || "RGN Customer";
- document.getElementById("accountEmail").textContent=user.email || "";
- document.getElementById("status").textContent=
-   profile.approval_status || "Pending";
+function rows(target,data){
+ const el=document.getElementById(target);
+ el.innerHTML="";
+ if(!data||!data.length){el.textContent="No records found.";return}
+ data.forEach(r=>{
+  const d=document.createElement("div");
+  d.className="item";
+  d.textContent=JSON.stringify(r);
+  el.appendChild(d);
+ });
+}
 
- if(profile.approval_status!=="approved"){
-   document.getElementById("products").innerHTML=
-   "<p>Your account is awaiting Admin approval. Please contact RGN Admin.</p>";
-   return;
- }
- await loadProducts();
+async function loadTable(table,target){
+ const {data,error}=await db.from(table).select("*").limit(100);
+ if(error){msg(error.message);return}
+ rows(target,data);
+}
+
+async function loadTeam(){
+ const {data,error}=await db.from("rgn_team")
+ .select("*").eq("sponsor_id",user.id);
+ if(error){msg(error.message);return}
+ rows("teamList",data);
 }
 
 async function loadProducts(){
- const box=document.getElementById("products");
- const {data,error}=await db
-   .from("rgn_products")
-   .select("id,name,description,price,image_url")
-   .eq("is_active",true)
-   .order("created_at",{ascending:false});
+ const {data,error}=await db.from("rgn_products").select("*");
+ if(error){msg(error.message);return}
+ rows("productList",data);
+}
 
- if(error){box.textContent="Products could not load: "+error.message;return;}
- if(!data || data.length===0){box.textContent="No products available yet.";return;}
+async function requestWithdrawal(){
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const method=document.getElementById("withdrawMethod").value.trim();
+ const account=document.getElementById("withdrawAccount").value.trim();
+ if(!amount||amount<=0||!method||!account){msg("Please complete all withdrawal fields.");return}
 
- box.innerHTML="";
- data.forEach(p=>{
-   const item=document.createElement("div");
-   item.className="product";
-   if(p.image_url){
-     const img=document.createElement("img");
-     img.src=p.image_url;
-     img.alt=p.name || "RGN Product";
-     item.appendChild(img);
-   }
-   const name=document.createElement("h3");
-   name.textContent=p.name || "Product";
-   item.appendChild(name);
-   const desc=document.createElement("p");
-   desc.textContent=p.description || "";
-   item.appendChild(desc);
-   const price=document.createElement("b");
-   price.textContent="Price: Rs. "+Number(p.price || 0).toLocaleString();
-   item.appendChild(price);
-   box.appendChild(item);
+ const {error}=await db.from("rgn_withdrawals").insert({
+  customer_id:user.id,
+  amount:amount,
+  status:"pending",
+  payment_method:method,
+  account_number:account
  });
+ if(error){msg("Request error: "+error.message);return}
+ msg("Withdrawal request submitted.");
 }
 
 async function logout(){
  await db.auth.signOut();
- location.reload();
+ location.href="index.html";
 }
-
-db.auth.getSession().then(({data})=>{
- if(data.session) startDashboard();
-});
+start();
 </script>
 </body>
 </html>
