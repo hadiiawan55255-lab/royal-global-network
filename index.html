@@ -8,15 +8,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;background:#071426;color:white;font-family:Arial;padding:20px}
 .card{max-width:430px;margin:35px auto;background:#122641;padding:25px;border:1px solid #d4af37;border-radius:16px;text-align:center}
 h1,h2{color:#e7c65a}
 input{width:100%;padding:14px;margin:10px 0;border-radius:8px;border:1px solid #d4af37;font-size:16px}
 button{width:100%;padding:14px;margin:8px 0;background:#d4af37;color:#071426;border:0;border-radius:8px;font-weight:bold;font-size:16px}
-button.secondary{background:#243b59;color:white;border:1px solid #d4af37}
+.secondary{background:#243b59;color:white}
 p{line-height:1.6;overflow-wrap:anywhere}
 #dashboard{display:none}
-#message{color:#e7c65a}
+#message,#dashMessage{color:#e7c65a}
 </style>
 </head>
 <body>
@@ -25,10 +25,8 @@ p{line-height:1.6;overflow-wrap:anywhere}
 <h1>👑 RGN</h1>
 <h2>ROYAL GLOBAL NETWORK</h2>
 <p>Connect • Grow • Earn</p>
-
 <input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
-
 <button onclick="signup()">Create Account</button>
 <button class="secondary" onclick="login()">Login</button>
 <p id="message"></p>
@@ -38,13 +36,12 @@ p{line-height:1.6;overflow-wrap:anywhere}
 <h1>👑 RGN Dashboard</h1>
 <h2>Welcome!</h2>
 <p id="userEmail"></p>
-<p id="userRole"></p>
+<h2 id="userRole">Checking account...</h2>
 <hr>
 <h2>My Account</h2>
 <p>Your RGN account is active.</p>
-<p>Your personal sales and earnings section will be connected next.</p>
-<button onclick="logout()">Logout</button>
 <p id="dashMessage"></p>
+<button onclick="logout()">Logout</button>
 </div>
 
 <script>
@@ -53,94 +50,74 @@ const db = window.supabase.createClient(
 "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
 );
 
-function message(text){
- document.getElementById("message").innerText=text;
-}
-
-async function signup(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!email || password.length<6){
-  message("Enter email and password (minimum 6 characters).");
-  return;
- }
-
- message("Creating account...");
-
- const {data,error}=await db.auth.signUp({
-  email:email,
-  password:password
- });
-
- if(error){
-  message(error.message);
-  return;
- }
-
- if(data.session){
-  showDashboard(data.session.user);
- }else{
-  message("Account created! Please check your Gmail and confirm your email.");
- }
-}
-
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!email || !password){
-  message("Please enter email and password.");
-  return;
- }
-
- message("Logging in...");
-
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-  password:password
- });
-
- if(error){
-  message(error.message);
-  return;
- }
-
- showDashboard(data.user);
+function message(t){
+ document.getElementById("message").innerText=t;
 }
 
 async function showDashboard(user){
  document.getElementById("auth").style.display="none";
  document.getElementById("dashboard").style.display="block";
  document.getElementById("userEmail").innerText="Email: "+user.email;
- document.getElementById("userRole").innerText="Account: Customer";
+ document.getElementById("userRole").innerText="Checking role...";
 
  const {data,error}=await db
-  .from("rgn_profiles")
-  .select("role")
-  .eq("id",user.id)
-  .maybeSingle();
+ .from("rgn_profiles")
+ .select("role")
+ .eq("id",user.id)
+ .maybeSingle();
 
- if(!error && data && data.role){
+ if(error){
+  document.getElementById("userRole").innerText="Role Error: "+error.message;
+ }else if(data && data.role){
   document.getElementById("userRole").innerText=
-   "Account: "+data.role.toUpperCase();
+  "Account: "+data.role.toUpperCase();
+ }else{
+  document.getElementById("userRole").innerText="Profile not found";
  }
+}
+
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || password.length<6){
+  message("Enter email and password (minimum 6 characters).");
+  return;
+ }
+ message("Creating account...");
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){message(error.message);return;}
+ if(data.session){
+  showDashboard(data.session.user);
+ }else{
+  message("Account created. Please login.");
+ }
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || !password){
+  message("Enter email and password.");
+  return;
+ }
+ message("Logging in...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return;}
+ await showDashboard(data.user);
 }
 
 async function logout(){
  await db.auth.signOut();
  document.getElementById("dashboard").style.display="none";
  document.getElementById("auth").style.display="block";
- document.getElementById("dashMessage").innerText="";
  message("You have logged out.");
 }
 
 db.auth.getSession().then(({data})=>{
- if(data.session){
-  showDashboard(data.session.user);
- }
+ if(data.session) showDashboard(data.session.user);
 });
 </script>
 </body>
 </html>
+
 
