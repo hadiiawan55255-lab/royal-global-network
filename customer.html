@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGN Customer Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+header{background:#102746;padding:20px;border-bottom:2px solid #c9a449}
+h1{color:#e6c36a;margin:0}
+main{max-width:950px;margin:auto;padding:20px}
+.card{background:#102746;padding:18px;border-radius:14px;margin:15px 0;border:1px solid #294568}
+input,button{padding:12px;border-radius:8px;border:0;margin:6px 0;width:100%}
+button{background:#d5ad51;color:#071426;font-weight:bold;cursor:pointer}
+.secondary{background:#294568;color:white}
+.product{border:1px solid #456080;padding:12px;border-radius:10px;margin:10px 0}
+.product img{width:100%;max-height:190px;object-fit:contain;border-radius:8px}
+small{color:#b9c8d9}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 RGN Customer Dashboard</h1>
+<small>Royal Global Network • Connect • Grow • Earn</small>
+</header>
+
+<main>
+<section id="loginBox" class="card">
+<h2>Customer Login</h2>
+<input id="email" type="email" placeholder="Your Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome to RGN</h2>
+<p id="customerName">Customer</p>
+<p>Account Status: <b id="status">Loading...</b></p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>My Products</h2>
+<p><small>Products and prices published by RGN Admin</small></p>
+<div id="products">Loading products...</div>
+</div>
+
+<div class="card">
+<h2>My Account</h2>
+<p>Your RGN customer account is connected.</p>
+<p id="accountEmail"></p>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://raahpaddjaordalhlmkr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ if(!email || !password){msg.textContent="Enter email and password.";return;}
+ msg.textContent="Logging in...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ await startDashboard();
+}
+
+async function startDashboard(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+
+ const {data:profile,error}=await db
+ .from("rgn_profiles")
+ .select("*")
+ .eq("id",user.id)
+ .maybeSingle();
+
+ if(error){alert("Profile error: "+error.message);return;}
+ if(!profile){alert("Customer profile not found. Please contact Admin.");return;}
+ if(profile.role==="admin"){
+   alert("Please use the Admin Dashboard.");
+   await db.auth.signOut();
+   return;
+ }
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("customerName").textContent=
+   profile.full_name || profile.name || profile.username || "RGN Customer";
+ document.getElementById("accountEmail").textContent=user.email || "";
+ document.getElementById("status").textContent=
+   profile.approval_status || "Pending";
+
+ if(profile.approval_status!=="approved"){
+   document.getElementById("products").innerHTML=
+   "<p>Your account is awaiting Admin approval. Please contact RGN Admin.</p>";
+   return;
+ }
+ await loadProducts();
+}
+
+async function loadProducts(){
+ const box=document.getElementById("products");
+ const {data,error}=await db
+   .from("rgn_products")
+   .select("id,name,description,price,image_url")
+   .eq("is_active",true)
+   .order("created_at",{ascending:false});
+
+ if(error){box.textContent="Products could not load: "+error.message;return;}
+ if(!data || data.length===0){box.textContent="No products available yet.";return;}
+
+ box.innerHTML="";
+ data.forEach(p=>{
+   const item=document.createElement("div");
+   item.className="product";
+   if(p.image_url){
+     const img=document.createElement("img");
+     img.src=p.image_url;
+     img.alt=p.name || "RGN Product";
+     item.appendChild(img);
+   }
+   const name=document.createElement("h3");
+   name.textContent=p.name || "Product";
+   item.appendChild(name);
+   const desc=document.createElement("p");
+   desc.textContent=p.description || "";
+   item.appendChild(desc);
+   const price=document.createElement("b");
+   price.textContent="Price: Rs. "+Number(p.price || 0).toLocaleString();
+   item.appendChild(price);
+   box.appendChild(item);
+ });
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) startDashboard();
+});
+</script>
+</body>
+</html>
