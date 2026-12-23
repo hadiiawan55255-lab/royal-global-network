@@ -8,113 +8,131 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial;text-align:center;padding:20px}
-.card{background:#122641;padding:25px;border:1px solid #d4af37;border-radius:15px;max-width:400px;margin:40px auto}
-h1,h2{color:#e7c65a}
-input,button{width:100%;padding:14px;margin:9px 0;border-radius:7px;font-size:15px}
-input{border:1px solid #d4af37}
-button{background:#d4af37;border:0;font-weight:bold}
-.hidden{display:none}
-#message{overflow-wrap:anywhere;color:#e7c65a}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:420px;background:#10233c;padding:28px;border:1px solid #c9a54b;border-radius:16px}
+h1{text-align:center;color:#e5bd60;margin-top:0}
+p{text-align:center;color:#cbd5e1}
+input{width:100%;padding:14px;margin:9px 0;background:#071426;border:1px solid #52647a;border-radius:8px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;background:#d6ad51;color:#071426;border:0;border-radius:8px;font-weight:bold;font-size:16px}
+#message{margin-top:18px;line-height:1.6;text-align:center}
 </style>
 </head>
 <body>
 
-<div class="card" id="loginBox">
-<h1>👑 RGN</h1>
-<h2>Royal Global Network</h2>
-<p>Connect • Grow • Earn</p>
+<div class="card">
+<h1>RGN</h1>
+<p>Royal Global Network</p>
+
 <input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
+
 <button onclick="signup()">Create Account</button>
 <button onclick="login()">Login</button>
-<p id="message"></p>
-</div>
 
-<div class="card hidden" id="dashboard">
-<h1>👑 RGN</h1>
-<h2 id="welcome">Welcome</h2>
-<p id="status"></p>
-<p id="account"></p>
-<button onclick="logout()">Logout</button>
+<div id="message">Welcome to RGN</div>
 </div>
 
 <script>
-const db = window.supabase.createClient(
- "https://raahpaddjaordalhlmkr.supabase.co",
- "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
+const supabaseClient = window.supabase.createClient(
+  "https://raahpaddjaordalhlmkr.supabase.co",
+  "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
 );
 
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
 async function signup(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
- if(!email || password.length<6){
-  msg.innerText="Enter email and password (minimum 6 characters).";
-  return;
- }
+  if(!email || !password){
+    showMessage("Please enter email and password.");
+    return;
+  }
 
- const {data,error}=await db.auth.signUp({email,password});
- msg.innerText=error ? error.message :
- "Account created. Check email confirmation if required.";
+  showMessage("Creating account...");
+
+  const {data,error} = await supabaseClient.auth.signUp({
+    email:email,
+    password:password
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Account created. Please check your email for confirmation, then login.");
 }
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(!email || !password){
+    showMessage("Please enter email and password.");
+    return;
+  }
 
- if(error){msg.innerText=error.message;return;}
- await showDashboard(data.user);
+  showMessage("Logging in...");
+
+  const {data,error} = await supabaseClient.auth.signInWithPassword({
+    email:email,
+    password:password
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  await openDashboard(data.user.id);
 }
 
-async function showDashboard(user){
- const msg=document.getElementById("message");
+async function openDashboard(userId){
+  showMessage("Checking account...");
 
- const {data:profile,error}=await db
- .from("rgn_profiles")
- .select("*")
- .eq("id",user.id)
- .maybeSingle();
+  const {data:profile,error} = await supabaseClient
+    .from("rgn_profiles")
+    .select("role, approval_status")
+    .eq("id",userId)
+    .maybeSingle();
 
- if(error){msg.innerText=error.message;return;}
+  if(error){
+    showMessage("Profile error: " + error.message);
+    return;
+  }
 
- if(!profile){
-  msg.innerText="Profile not found. Contact Admin.";
-  return;
- }
+  if(!profile){
+    showMessage("Your profile is not created yet. Please contact Admin.");
+    return;
+  }
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
+  if(profile.role === "admin"){
+    window.location.href = "admin.html";
+    return;
+  }
 
- document.getElementById("welcome").innerText=
- "Welcome "+(profile.name || user.email);
+  if(profile.approval_status === "approved"){
+    window.location.href = "customer.html";
+    return;
+  }
 
- document.getElementById("account").innerText=user.email;
-
- if(profile.role==="admin"){
-  document.getElementById("status").innerText="Admin account detected.";
- }else if(profile.approval_status!=="approved"){
-  document.getElementById("status").innerText="Your account is waiting for Admin approval.";
- }else{
-  document.getElementById("status").innerText="Your account is approved.";
- }
-}
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
+  showMessage("Your account is waiting for Admin approval.");
 }
 
 async function checkSession(){
- const {data}=await db.auth.getSession();
- if(data.session) await showDashboard(data.session.user);
+  const {data} = await supabaseClient.auth.getSession();
+
+  if(data.session){
+    await openDashboard(data.session.user.id);
+  }
 }
 
 checkSession();
 </script>
+
 </body>
 </html>
+
