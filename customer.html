@@ -8,42 +8,41 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+body{margin:0;background:#071426;color:white;font-family:Arial}
 header{background:#10233c;padding:20px;border-bottom:2px solid #d6ad51}
-header h1{color:#e5bd60;margin:0}
-header p{color:#cbd5e1;margin-bottom:0}
-main{max-width:1100px;margin:auto;padding:16px}
-#message{padding:12px;color:#e5bd60}
-.welcome,.panel,.stat{background:#10233c;border:1px solid #806b3d;border-radius:13px;padding:16px;margin-bottom:14px}
-.welcome h2{color:#e5bd60;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stat small{color:#cbd5e1}
-.stat strong{display:block;font-size:23px;color:#e5bd60;margin-top:9px;overflow-wrap:anywhere}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+h1,h2,h3{color:#e5bd60}
+main{max-width:1100px;margin:auto;padding:15px}
+.panel,.welcome,.stat{background:#10233c;border:1px solid #806b3d;border-radius:12px;padding:15px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat strong{display:block;color:#e5bd60;font-size:22px;margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
 button{background:#d6ad51;color:#071426;border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
-nav button{min-height:48px}
-input{width:100%;padding:12px;margin:7px 0;background:#071426;color:white;border:1px solid #806b3d;border-radius:8px}
-.panel h3{color:#e5bd60;margin-top:0}
+input,select{width:100%;padding:12px;margin:7px 0;background:#071426;color:white;border:1px solid #806b3d;border-radius:8px}
 .section{display:none}
 .section.active{display:block}
 .item{padding:12px 0;border-bottom:1px solid #34465c;overflow-wrap:anywhere}
-.item img{max-width:90px;max-height:90px;object-fit:contain;border-radius:8px;display:block;margin-bottom:8px}
 .muted{color:#cbd5e1;font-size:13px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions{display:flex;gap:8px}
 .actions button{flex:1}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.item img{max-width:100px;max-height:100px;display:block}
+@media(min-width:700px){
+.grid{grid-template-columns:repeat(4,1fr)}
+nav{grid-template-columns:repeat(5,1fr)}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>👑 RGN CUSTOMER</h1>
 <p>Royal Global Network | Customer Portal</p>
 </header>
 
 <main>
-<div id="message">Checking your account...</div>
+<div id="message">Checking account...</div>
 
 <div id="dashboard" hidden>
+
 <div class="welcome">
 <h2>Welcome to RGN</h2>
 <div id="customerEmail"></div>
@@ -51,14 +50,14 @@ input{width:100%;padding:12px;margin:7px 0;background:#071426;color:white;border
 </div>
 
 <div class="grid">
-<div class="stat"><small>Total Income</small><strong id="totalIncome">0</strong></div>
-<div class="stat"><small>Referral Income</small><strong id="refIncome">0</strong></div>
-<div class="stat"><small>Team Income</small><strong id="teamIncome">0</strong></div>
-<div class="stat"><small>Other Income</small><strong id="otherIncome">0</strong></div>
-<div class="stat"><small>Wallet Balance</small><strong id="walletBalance">0</strong></div>
-<div class="stat"><small>Pending Withdrawals</small><strong id="pendingWithdrawals">0</strong></div>
-<div class="stat"><small>Team Members</small><strong id="teamCount">0</strong></div>
-<div class="stat"><small>My Orders</small><strong id="orderCount">0</strong></div>
+<div class="stat">Total Income<strong id="totalIncome">Rs. 0</strong></div>
+<div class="stat">Referral Income<strong id="refIncome">Rs. 0</strong></div>
+<div class="stat">Team Income<strong id="teamIncome">Rs. 0</strong></div>
+<div class="stat">Other Income<strong id="otherIncome">Rs. 0</strong></div>
+<div class="stat">Wallet Balance<strong id="walletBalance">Rs. 0</strong></div>
+<div class="stat">Pending Withdrawals<strong id="pendingWithdrawals">0</strong></div>
+<div class="stat">Team Members<strong id="teamCount">0</strong></div>
+<div class="stat">My Orders<strong id="orderCount">0</strong></div>
 </div>
 
 <nav>
@@ -70,76 +69,106 @@ input{width:100%;padding:12px;margin:7px 0;background:#071426;color:white;border
 <button onclick="openTab('orders')">Orders</button>
 <button onclick="openTab('income')">Income</button>
 <button onclick="openTab('wallet')">Wallet</button>
+<button onclick="openTab('payment')">Add Funds</button>
 <button onclick="openTab('withdraw')">Withdraw</button>
 <button onclick="openTab('notifications')">Notifications</button>
 </nav>
 
 <div id="home" class="panel section active">
 <h3>My Dashboard</h3>
-<p>Your RGN account overview is shown above.</p>
-<p class="muted">Income and balance figures are based on records available in your account database.</p>
+<p>Your RGN account overview.</p>
 <button onclick="refreshAll()">Refresh Dashboard</button>
 </div>
 
 <div id="profile" class="panel section">
 <h3>My Profile</h3>
-<div id="profileDetails">Loading profile...</div>
+<div id="profileDetails"></div>
 </div>
 
 <div id="referral" class="panel section">
 <h3>My Referral Link</h3>
-<p>Share this link with people you invite to RGN.</p>
 <input id="referralLink" readonly>
 <div class="actions">
 <button onclick="copyReferral()">Copy Link</button>
 <button onclick="shareReferral()">Share Link</button>
 </div>
 <p id="referralCodeText" class="muted"></p>
-<p class="muted">Referral tracking also requires the signup page to save the referral code when a new account registers.</p>
 </div>
 
 <div id="team" class="panel section">
 <h3>My Team</h3>
-<div id="teamList">Loading team...</div>
+<div id="teamList"></div>
 </div>
 
 <div id="products" class="panel section">
 <h3>Available Products</h3>
-<div id="productList">Loading products...</div>
+<div id="productList"></div>
 </div>
 
 <div id="orders" class="panel section">
 <h3>My Orders</h3>
-<div id="orderList">Loading orders...</div>
+<div id="orderList"></div>
 </div>
 
 <div id="income" class="panel section">
 <h3>Income Details</h3>
-<div id="incomeList">Loading income...</div>
+<div id="incomeList"></div>
 </div>
 
 <div id="wallet" class="panel section">
 <h3>My Wallet</h3>
-<div id="walletDetails">Loading wallet...</div>
+<div id="walletDetails"></div>
 <h3>Wallet Transactions</h3>
-<div id="transactionList">Loading transactions...</div>
+<div id="transactionList"></div>
+</div>
+
+<div id="payment" class="panel section">
+<h3>💳 Add Funds / Submit Payment</h3>
+<p class="muted">JazzCash یا Easypaisa سے ادائیگی کرنے کے بعد اپنی تفصیلات جمع کروائیں۔ Admin تصدیق کرے گا۔</p>
+
+<label>Payment Amount (Rs.)</label>
+<input id="paymentAmount" type="number" min="1" step="0.01" placeholder="Enter amount">
+
+<label>Payment Method</label>
+<select id="paymentMethod">
+<option value="">Select Payment Method</option>
+<option value="JazzCash">JazzCash</option>
+<option value="Easypaisa">Easypaisa</option>
+</select>
+
+<label>Transaction ID</label>
+<input id="paymentTransactionId" placeholder="Enter transaction ID">
+
+<label>Payment Proof Image URL (Optional)</label>
+<input id="paymentProofUrl" placeholder="Paste image URL if available">
+
+<button onclick="submitPaymentRequest()">Submit Payment Request</button>
+<p id="paymentMessage"></p>
+
+<h3>My Payment History</h3>
+<div id="paymentRequestList">Loading...</div>
+<p class="muted">Payment approval صرف Admin کی تصدیق کے بعد ہوگی۔ یہ فارم خودکار طور پر Wallet میں رقم شامل نہیں کرتا۔</p>
 </div>
 
 <div id="withdraw" class="panel section">
 <h3>Withdrawal Request</h3>
-<p class="muted">Submit a request for Admin review. This does not transfer money automatically.</p>
+<p class="muted">Admin آپ کی درخواست چیک کرے گا۔</p>
 <input id="withdrawAmount" type="number" min="1" placeholder="Withdrawal amount">
-<input id="withdrawMethod" placeholder="Payment method">
+<select id="withdrawMethod">
+<option value="">Select Payment Method</option>
+<option value="JazzCash">JazzCash</option>
+<option value="Easypaisa">Easypaisa</option>
+</select>
 <input id="withdrawAccount" placeholder="Account number">
 <button onclick="requestWithdrawal()">Submit Withdrawal Request</button>
 <p id="withdrawMessage"></p>
 <h3>Withdrawal History</h3>
-<div id="withdrawalList">Loading withdrawal history...</div>
+<div id="withdrawalList"></div>
 </div>
 
 <div id="notifications" class="panel section">
 <h3>Notifications</h3>
-<div id="notificationList">Loading notifications...</div>
+<div id="notificationList"></div>
 </div>
 
 <button onclick="logout()">Logout</button>
@@ -148,277 +177,295 @@ input{width:100%;padding:12px;margin:7px 0;background:#071426;color:white;border
 
 <script>
 const db=window.supabase.createClient(
- "https://raahpaddjaordalhlmkr.supabase.co",
- "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
+"https://raahpaddjaordalhlmkr.supabase.co",
+"sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
 );
 
 let user=null;
 let profile=null;
 let records={};
 
-function message(text){
- document.getElementById("message").textContent=text;
+function message(t){
+document.getElementById("message").textContent=t;
 }
 
 function openTab(id){
- document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
+document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
 }
 
-function money(value){
- const n=Number(value||0);
- return n.toLocaleString(undefined,{maximumFractionDigits:2});
+function money(v){
+return "Rs. "+Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2});
 }
 
-function amountOf(row){
- return Number(row.amount ?? row.commission_amount ?? row.earning ?? row.credit ?? 0)||0;
-}
-
-function safeText(value){
- return value===null||value===undefined||value===""?"—":String(value);
+function amountOf(r){
+return Number(r.amount??r.commission_amount??r.earning??r.credit??0)||0;
 }
 
 function addRows(target,items,fields){
- const el=document.getElementById(target);
- el.replaceChildren();
-
- if(!items||!items.length){
-  el.textContent="No records found.";
-  return;
- }
-
- items.forEach(item=>{
-  const div=document.createElement("div");
-  div.className="item";
-  fields.forEach(field=>{
-   if(item[field]!==undefined && item[field]!==null){
-    const line=document.createElement("div");
-    line.textContent=field.replaceAll("_"," ")+": "+safeText(item[field]);
-    div.appendChild(line);
-   }
-  });
-  if(!div.childNodes.length) div.textContent="Record available";
-  el.appendChild(div);
- });
+const el=document.getElementById(target);
+el.replaceChildren();
+if(!items||!items.length){
+el.textContent="No records found.";
+return;
+}
+items.forEach(item=>{
+const div=document.createElement("div");
+div.className="item";
+fields.forEach(field=>{
+if(item[field]!==undefined&&item[field]!==null){
+const line=document.createElement("div");
+line.textContent=field.replaceAll("_"," ")+": "+String(item[field]);
+div.appendChild(line);
+}
+});
+if(!div.childNodes.length)div.textContent="Record available";
+el.appendChild(div);
+});
 }
 
-async function getRows(table,filterColumn){
- let query=db.from(table).select("*").limit(200);
- if(filterColumn) query=query.eq(filterColumn,user.id);
- const {data,error}=await query;
- if(error){
-  console.warn(table,error.message);
-  return {data:[],error};
- }
- return {data:data||[],error:null};
+async function getRows(table,column){
+let q=db.from(table).select("*").limit(200);
+if(column)q=q.eq(column,user.id);
+const {data,error}=await q;
+if(error){
+console.warn(table,error.message);
+return [];
+}
+return data||[];
 }
 
 async function loadAll(){
- const tables=[
-  ["commissions","rgn_commissions","customer_id"],
-  ["wallets","rgn_wallets","customer_id"],
-  ["transactions","rgn_wallet_transactions","customer_id"],
-  ["withdrawals","rgn_withdrawals","customer_id"],
-  ["orders","rgn_orders","customer_id"],
-  ["team","rgn_team","sponsor_id"],
-  ["notifications","rgn_notifications","customer_id"],
-  ["products","rgn_products",null]
- ];
+const tables=[
+["commissions","rgn_commissions","customer_id"],
+["wallets","rgn_wallets","customer_id"],
+["transactions","rgn_wallet_transactions","customer_id"],
+["withdrawals","rgn_withdrawals","customer_id"],
+["orders","rgn_orders","customer_id"],
+["team","rgn_team","sponsor_id"],
+["notifications","rgn_notifications","customer_id"],
+["paymentRequests","rgn_payment_requests","customer_id"],
+["products","rgn_products",null]
+];
 
- for(const [key,table,column] of tables){
-  const result=await getRows(table,column);
-  records[key]=result.data;
- }
-
- renderAll();
+for(const [key,table,column] of tables){
+records[key]=await getRows(table,column);
+}
+renderAll();
 }
 
 function renderAll(){
- const commissions=records.commissions||[];
- const total=commissions.reduce((sum,r)=>sum+amountOf(r),0);
+const commissions=records.commissions||[];
+const total=commissions.reduce((s,r)=>s+amountOf(r),0);
+const referral=commissions.filter(r=>/referral|direct/i.test(String(r.commission_type||r.type||r.description||""))).reduce((s,r)=>s+amountOf(r),0);
+const team=commissions.filter(r=>/team|level|generation|indirect/i.test(String(r.commission_type||r.type||r.description||""))).reduce((s,r)=>s+amountOf(r),0);
 
- const referral=commissions.filter(r=>
-  /referral|direct/i.test(String(r.commission_type||r.type||r.description||""))
- ).reduce((sum,r)=>sum+amountOf(r),0);
+document.getElementById("totalIncome").textContent=money(total);
+document.getElementById("refIncome").textContent=money(referral);
+document.getElementById("teamIncome").textContent=money(team);
+document.getElementById("otherIncome").textContent=money(total-referral-team);
 
- const team=commissions.filter(r=>
-  /team|level|generation|indirect/i.test(String(r.commission_type||r.type||r.description||""))
- ).reduce((sum,r)=>sum+amountOf(r),0);
+const wallets=records.wallets||[];
+const balance=wallets.reduce((s,r)=>s+Number(r.balance||r.available_balance||0),0);
+document.getElementById("walletBalance").textContent=money(balance);
 
- const other=total-referral-team;
- document.getElementById("totalIncome").textContent=money(total);
- document.getElementById("refIncome").textContent=money(referral);
- document.getElementById("teamIncome").textContent=money(team);
- document.getElementById("otherIncome").textContent=money(other);
+const withdrawals=records.withdrawals||[];
+document.getElementById("pendingWithdrawals").textContent=withdrawals.filter(r=>String(r.status||"").toLowerCase()==="pending").length;
+document.getElementById("teamCount").textContent=(records.team||[]).length;
+document.getElementById("orderCount").textContent=(records.orders||[]).length;
 
- const wallets=records.wallets||[];
- const balance=wallets.reduce((sum,r)=>sum+Number(r.balance||r.available_balance||0),0);
- document.getElementById("walletBalance").textContent=money(balance);
+addRows("teamList",records.team,["member_id","level","created_at"]);
+addRows("orderList",records.orders,["id","status","amount","total","created_at"]);
+addRows("incomeList",commissions,["commission_type","type","description","amount","commission_amount","created_at"]);
+addRows("walletDetails",wallets,["balance","available_balance","updated_at"]);
+addRows("transactionList",records.transactions,["amount","transaction_type","description","created_at"]);
+addRows("withdrawalList",withdrawals,["amount","status","payment_method","created_at"]);
+addRows("notificationList",records.notifications,["title","message","created_at"]);
+addRows("paymentRequestList",records.paymentRequests,["amount","payment_method","transaction_id","status","admin_note","created_at"]);
 
- const withdrawals=records.withdrawals||[];
- const pending=withdrawals.filter(r=>String(r.status||"").toLowerCase()==="pending");
- document.getElementById("pendingWithdrawals").textContent=String(pending.length);
- document.getElementById("teamCount").textContent=String((records.team||[]).length);
- document.getElementById("orderCount").textContent=String((records.orders||[]).length);
-
- addRows("teamList",records.team,["member_id","level","created_at"]);
- addRows("orderList",records.orders,["id","status","amount","total","created_at"]);
- addRows("incomeList",commissions,["commission_type","type","description","amount","commission_amount","created_at"]);
- addRows("walletDetails",wallets,["balance","available_balance","updated_at"]);
- addRows("transactionList",records.transactions,["amount","transaction_type","description","created_at"]);
- addRows("withdrawalList",withdrawals,["amount","status","payment_method","created_at"]);
- addRows("notificationList",records.notifications,["title","message","created_at"]);
-
- renderProducts(records.products||[]);
+renderProducts(records.products||[]);
 }
 
 function renderProducts(products){
- const el=document.getElementById("productList");
- el.replaceChildren();
- if(!products.length){el.textContent="No products available.";return}
-
- products.forEach(p=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const imageUrl=p.image_url||p.image||p.photo_url;
-  if(imageUrl){
-   const img=document.createElement("img");
-   img.src=imageUrl;
-   img.alt=safeText(p.name||p.title);
-   img.onerror=()=>img.remove();
-   div.appendChild(img);
-  }
-  const name=document.createElement("strong");
-  name.textContent=safeText(p.name||p.title||"Product");
-  div.appendChild(name);
-  const price=document.createElement("p");
-  price.textContent="Price: "+money(p.price||p.amount);
-  div.appendChild(price);
-  el.appendChild(div);
- });
+const el=document.getElementById("productList");
+el.replaceChildren();
+if(!products.length){el.textContent="No products available.";return;}
+products.forEach(p=>{
+const div=document.createElement("div");
+div.className="item";
+const url=p.image_url||p.image||p.photo_url;
+if(url){
+const img=document.createElement("img");
+img.src=url;
+img.alt=p.name||"Product";
+img.onerror=()=>img.remove();
+div.appendChild(img);
+}
+const name=document.createElement("strong");
+name.textContent=p.name||p.title||"Product";
+div.appendChild(name);
+const price=document.createElement("p");
+price.textContent="Price: "+money(p.price||p.amount);
+div.appendChild(price);
+el.appendChild(div);
+});
 }
 
 function renderProfile(){
- const el=document.getElementById("profileDetails");
- el.replaceChildren();
- const values=[
-  ["Email",user.email],
-  ["Name",profile.name],
-  ["Phone",profile.phone],
-  ["Referral Code",profile.referral_code],
-  ["Account Role",profile.role],
-  ["Approval Status",profile.approval_status]
- ];
- values.forEach(([label,value])=>{
-  const p=document.createElement("p");
-  p.textContent=label+": "+safeText(value);
-  el.appendChild(p);
- });
+const el=document.getElementById("profileDetails");
+el.replaceChildren();
+[
+["Email",user.email],
+["Name",profile.name],
+["Phone",profile.phone],
+["Referral Code",profile.referral_code],
+["Role",profile.role],
+["Approval Status",profile.approval_status]
+].forEach(([k,v])=>{
+const p=document.createElement("p");
+p.textContent=k+": "+(v||"—");
+el.appendChild(p);
+});
 }
 
 function setupReferral(){
- const code=profile.referral_code||"";
- const link=new URL("index.html",location.href);
- if(code) link.searchParams.set("ref",code);
- document.getElementById("referralLink").value=link.href;
- document.getElementById("referralCodeText").textContent=
-  code?"Your referral code: "+code:"No referral code is saved on your profile yet.";
+const code=profile.referral_code||"";
+const link=new URL("index.html",location.href);
+if(code)link.searchParams.set("ref",code);
+document.getElementById("referralLink").value=link.href;
+document.getElementById("referralCodeText").textContent=code?"Your referral code: "+code:"No referral code saved.";
 }
 
 async function copyReferral(){
- const field=document.getElementById("referralLink");
- try{
-  await navigator.clipboard.writeText(field.value);
-  message("Referral link copied.");
- }catch(e){
-  field.select();
-  message("Select and copy the referral link.");
- }
+const f=document.getElementById("referralLink");
+try{
+await navigator.clipboard.writeText(f.value);
+message("Referral link copied.");
+}catch(e){
+f.select();
+message("Select and copy the link.");
+}
 }
 
 async function shareReferral(){
- const url=document.getElementById("referralLink").value;
- if(navigator.share){
-  try{await navigator.share({title:"Join RGN",url});}
-  catch(e){}
- }else{
-  copyReferral();
- }
+const url=document.getElementById("referralLink").value;
+if(navigator.share){
+try{await navigator.share({title:"Join RGN",url});}catch(e){}
+}else{copyReferral();}
+}
+
+async function submitPaymentRequest(){
+const amount=Number(document.getElementById("paymentAmount").value);
+const method=document.getElementById("paymentMethod").value;
+const transactionId=document.getElementById("paymentTransactionId").value.trim();
+const proofUrl=document.getElementById("paymentProofUrl").value.trim();
+const result=document.getElementById("paymentMessage");
+
+if(!amount||amount<=0||!method||!transactionId){
+result.textContent="Please enter amount, payment method and transaction ID.";
+return;
+}
+
+result.textContent="Submitting request...";
+
+const {error}=await db.from("rgn_payment_requests").insert({
+customer_id:user.id,
+amount:amount,
+payment_method:method,
+transaction_id:transactionId,
+proof_url:proofUrl||null,
+status:"pending"
+});
+
+if(error){
+result.textContent="Request not saved: "+error.message;
+return;
+}
+
+result.textContent="Payment request submitted. Waiting for Admin verification.";
+document.getElementById("paymentAmount").value="";
+document.getElementById("paymentMethod").value="";
+document.getElementById("paymentTransactionId").value="";
+document.getElementById("paymentProofUrl").value="";
+await loadAll();
 }
 
 async function requestWithdrawal(){
- const amount=Number(document.getElementById("withdrawAmount").value);
- const method=document.getElementById("withdrawMethod").value.trim();
- const account=document.getElementById("withdrawAccount").value.trim();
- const result=document.getElementById("withdrawMessage");
+const amount=Number(document.getElementById("withdrawAmount").value);
+const method=document.getElementById("withdrawMethod").value;
+const account=document.getElementById("withdrawAccount").value.trim();
+const result=document.getElementById("withdrawMessage");
 
- if(!amount||amount<=0||!method||!account){
-  result.textContent="Please enter amount, payment method and account number.";
-  return;
- }
+if(!amount||amount<=0||!method||!account){
+result.textContent="Please enter amount, method and account number.";
+return;
+}
 
- const {error}=await db.from("rgn_withdrawals").insert({
-  customer_id:user.id,
-  amount:amount,
-  status:"pending",
-  payment_method:method,
-  account_number:account
- });
+const {error}=await db.from("rgn_withdrawals").insert({
+customer_id:user.id,
+amount:amount,
+status:"pending",
+payment_method:method,
+account_number:account
+});
 
- if(error){
-  result.textContent="Request not saved: "+error.message;
-  return;
- }
+if(error){
+result.textContent="Request not saved: "+error.message;
+return;
+}
 
- result.textContent="Withdrawal request submitted for Admin review.";
- document.getElementById("withdrawAmount").value="";
- document.getElementById("withdrawMethod").value="";
- document.getElementById("withdrawAccount").value="";
- await loadAll();
+result.textContent="Withdrawal request submitted for Admin review.";
+document.getElementById("withdrawAmount").value="";
+document.getElementById("withdrawMethod").value="";
+document.getElementById("withdrawAccount").value="";
+await loadAll();
 }
 
 async function refreshAll(){
- message("Refreshing account data...");
- await loadAll();
- message("Dashboard refreshed.");
+message("Refreshing...");
+await loadAll();
+message("Dashboard refreshed.");
 }
 
 async function start(){
- const {data,error}=await db.auth.getSession();
- if(error||!data.session){
-  message("Please login through the main RGN website first.");
-  return;
- }
+const {data,error}=await db.auth.getSession();
+if(error||!data.session){
+message("Please login through the main RGN website first.");
+return;
+}
 
- user=data.session.user;
- const {data:p,error:e}=await db.from("rgn_profiles")
-  .select("*").eq("id",user.id).maybeSingle();
+user=data.session.user;
 
- if(e){message("Profile error: "+e.message);return}
- if(!p){message("Customer profile not found.");return}
- profile=p;
+const {data:p,error:e}=await db.from("rgn_profiles").select("*").eq("id",user.id).maybeSingle();
 
- if(profile.role==="admin"){
-  message("Please use the Admin Dashboard.");
-  return;
- }
- if(profile.approval_status!=="approved"){
-  message("Your account is waiting for Admin approval.");
-  return;
- }
+if(e){message("Profile error: "+e.message);return;}
+if(!p){message("Customer profile not found.");return;}
 
- document.getElementById("customerEmail").textContent=user.email;
- document.getElementById("customerStatus").textContent="Account: "+profile.approval_status;
- document.getElementById("dashboard").hidden=false;
- renderProfile();
- setupReferral();
- await loadAll();
- message("Customer dashboard loaded.");
+profile=p;
+
+if(profile.role==="admin"){
+message("Please use Admin Dashboard.");
+return;
+}
+
+if(profile.approval_status!=="approved"){
+message("Your account is waiting for Admin approval.");
+return;
+}
+
+document.getElementById("customerEmail").textContent=user.email;
+document.getElementById("customerStatus").textContent="Account: "+profile.approval_status;
+document.getElementById("dashboard").hidden=false;
+
+renderProfile();
+setupReferral();
+await loadAll();
+message("Customer dashboard loaded.");
 }
 
 async function logout(){
- await db.auth.signOut();
- location.href="index.html";
+await db.auth.signOut();
+location.href="index.html";
 }
 
 start();
