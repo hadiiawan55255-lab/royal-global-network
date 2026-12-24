@@ -7,565 +7,331 @@
 <title>RGN Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--bg:#071426;--panel:#10233c;--panel2:#162e4b;--gold:#d6ad51;--text:#fff;--muted:#aebed0;--line:#29425f}
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial}
-header{background:#10233c;padding:18px;border-bottom:2px solid #d6ad51;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-h1,h2,h3{color:#e5bd60}
-button{background:#d6ad51;color:#071426;border:0;padding:11px 14px;border-radius:7px;font-weight:bold;cursor:pointer;margin:3px}
-.danger{background:#a83232;color:white}
-main{padding:15px;max-width:1200px;margin:auto}
-nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
-nav button{background:#193451;color:white}
-nav button.active{background:#d6ad51;color:#071426}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.card,.panel{background:#10233c;border:1px solid #29425f;border-radius:10px;padding:15px;margin-bottom:14px}
-.card small{color:#b9c8d8}
-.card strong{display:block;color:#e5bd60;font-size:24px;margin-top:8px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;background:#071426;border:1px solid #49617c;border-radius:6px;color:white}
-label{color:#d7e0e9;font-size:14px}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:10px;border-bottom:1px solid #29425f;text-align:left;font-size:13px;vertical-align:top}
-th{color:#e5bd60}
-.tablewrap{overflow-x:auto}
-.hidden{display:none}
-#message{padding:10px;color:#e5bd60;white-space:pre-wrap}
-.muted{color:#b9c8d8;font-size:13px}
-.product-image{width:55px;height:55px;object-fit:cover;border-radius:6px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:78px}
+header{height:70px;background:var(--panel);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:bold;font-size:17px}
+.brand h2{margin:0;color:var(--gold);font-size:19px}
+.brand small{color:var(--muted);font-size:10px;display:block;margin-top:3px}
+.menuBtn{font-size:26px;color:var(--gold);background:none;border:0;cursor:pointer}
+main{max-width:1200px;margin:auto;padding:15px}
+h2,h3{color:var(--gold)}
+h2{font-size:21px}
+h3{font-size:17px}
+.muted{color:var(--muted);font-size:13px}
+#message{padding:12px;color:var(--gold);text-align:center}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:14px}
+.card small{color:var(--muted)}
+.card strong{display:block;color:var(--gold);font-size:25px;margin-top:9px}
+button{background:var(--gold);color:#071426;border:0;padding:11px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
+button.danger{background:#a83232;color:white}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;background:#071426;border:1px solid #49617c;border-radius:8px;color:white}
+label{font-size:13px;color:#d7e0e9}
+.hidden{display:none!important}
+.tablewrap{overflow-x:auto;width:100%}
+table{width:100%;border-collapse:collapse;min-width:600px}
+td,th{padding:10px;border-bottom:1px solid var(--line);font-size:12px;text-align:left}
+th{color:var(--gold)}
+#menu{position:fixed;right:12px;top:65px;width:225px;max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:10px;z-index:20;box-shadow:0 8px 25px #0009}
+#menu button{display:block;width:100%;text-align:left;background:transparent;color:white;margin:0;padding:11px;border-bottom:1px solid var(--line)}
+#menu button:hover{color:var(--gold)}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--gold);display:flex;justify-content:space-around;padding:8px 2px;z-index:9}
+.bottomnav button{background:none;color:var(--muted);font-size:10px;padding:5px 3px;margin:0;flex:1}
+.bottomnav button span{display:block;font-size:19px;margin-bottom:3px}
+.bottomnav button.active{color:var(--gold)}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status{color:var(--gold)}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}main{padding:25px}.brand h2{font-size:22px}}
 </style>
 </head>
 <body>
 
 <header>
-<h1>RGN ADMIN PANEL</h1>
-<button onclick="logout()">Logout</button>
+ <div class="brand">
+  <div class="logo">RGN</div>
+  <div><h2>ROYAL GLOBAL NETWORK</h2><small>ADMIN CONTROL PANEL</small></div>
+ </div>
+ <button class="menuBtn" onclick="toggleMenu()">⋮</button>
 </header>
+
+<div id="menu" class="hidden">
+ <button onclick="showSection('home')">🏠 Dashboard</button>
+ <button onclick="showSection('customers')">👥 Customers</button>
+ <button onclick="showSection('income')">💰 Manage Income</button>
+ <button onclick="showSection('sendPayment')">💳 Send Payment</button>
+ <button onclick="showSection('paymentHistory')">📋 Payment History</button>
+ <button onclick="showSection('products')">📦 Products</button>
+ <button onclick="showSection('orders')">🛒 Orders</button>
+ <button onclick="showSection('wallets')">👛 Wallets</button>
+ <button onclick="showSection('withdrawals')">🏧 Withdrawals</button>
+ <button onclick="showSection('commissions')">📊 Commissions</button>
+ <button onclick="showSection('payments')">🧾 Payment Requests</button>
+ <button onclick="showSection('notifications')">🔔 Notifications</button>
+ <button onclick="showSection('settings')">⚙️ Settings</button>
+ <button onclick="logout()">🚪 Logout</button>
+</div>
 
 <main>
 <div id="message">Checking admin account...</div>
 
-<section id="dashboard" class="hidden">
+<div id="app" class="hidden">
+<section id="home" class="section">
+ <h2>Welcome to RGN Admin 👑</h2>
+ <p class="muted">Manage your Royal Global Network from one place.</p>
+ <div class="cards">
+  <div class="card"><small>Total Customers</small><strong id="totalCustomers">0</strong></div>
+  <div class="card"><small>Pending Customers</small><strong id="pendingCustomers">0</strong></div>
+  <div class="card"><small>Total Products</small><strong id="totalProducts">0</strong></div>
+  <div class="card"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
+  <div class="card"><small>Withdrawals</small><strong id="totalWithdrawals">0</strong></div>
+  <div class="card"><small>Payment Requests</small><strong id="totalPayments">0</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Admin Control Center</h3>
+  <p class="muted">Select a section from the three-dot menu or bottom navigation.</p>
+  <button onclick="refreshDashboard()">↻ Refresh Dashboard</button>
+ </div>
+</section>
 
-<div class="cards">
-<div class="card"><small>Total Customers</small><strong id="totalCustomers">0</strong></div>
-<div class="card"><small>Pending Customers</small><strong id="pendingCustomers">0</strong></div>
-<div class="card"><small>Total Products</small><strong id="totalProducts">0</strong></div>
-<div class="card"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
-<div class="card"><small>Withdrawals</small><strong id="totalWithdrawals">0</strong></div>
-<div class="card"><small>Payment Requests</small><strong id="totalPayments">0</strong></div>
+<section id="customers" class="section hidden">
+ <div class="sectionTitle"><h2>Customer Management</h2><button onclick="loadCustomers()">Refresh</button></div>
+ <div id="customersData" class="tablewrap">Loading...</div>
+</section>
+
+<section id="income" class="section hidden">
+ <h2>Manage Customer Income</h2>
+ <div class="panel">
+  <label>Select Customer</label><select id="incomeCustomer"></select>
+  <label>Income Amount (Rs.)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+  <label>Income Type</label>
+  <select id="incomeType"><option value="">Select type</option><option>Referral</option><option>Team</option><option>Sales</option><option>Bonus</option><option>Other</option></select>
+  <label>Description</label><textarea id="incomeDescription" placeholder="Income details"></textarea>
+  <button onclick="addIncome()">Add Customer Income</button>
+  <p id="incomeMessage" class="muted"></p>
+ </div>
+ <div class="panel"><h3>Income Records</h3><button onclick="loadIncomeHistory()">Refresh Income</button><div id="incomeData" class="tablewrap"></div></div>
+</section>
+
+<section id="sendPayment" class="section hidden">
+ <h2>Send Payment to Customer</h2>
+ <div class="panel">
+  <p class="muted">پہلے JazzCash یا Easypaisa سے حقیقی رقم منتقل کریں۔ اس کے بعد Paid منتخب کرکے ریکارڈ محفوظ کریں۔ یہ فارم خود رقم منتقل نہیں کرتا۔</p>
+  <label>Select Customer</label><select id="payCustomer"></select>
+  <label>Payment Amount (Rs.)</label><input id="payAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+  <label>Payment Method</label><select id="payMethod"><option value="">Select method</option><option>JazzCash</option><option>Easypaisa</option></select>
+  <label>Customer Account Number</label><input id="payAccount" placeholder="Customer account number">
+  <label>Transaction ID</label><input id="payTransaction" placeholder="Transaction ID">
+  <label>Payment Status</label><select id="payStatus"><option value="pending">Pending / Not Sent</option><option value="paid">Paid / Transfer Completed</option></select>
+  <label>Description</label><textarea id="payDescription" placeholder="Payment details"></textarea>
+  <button onclick="sendCustomerPayment()">Save Payment Record</button>
+  <p id="payMessage" class="muted"></p>
+ </div>
+</section>
+
+<section id="paymentHistory" class="section hidden">
+ <h2>Customer Payment History</h2><button onclick="loadCustomerPayments()">Refresh History</button>
+ <div id="customerPaymentsData" class="tablewrap"></div>
+</section>
+
+<section id="products" class="section hidden">
+ <h2>Product Management</h2>
+ <div class="panel">
+  <label>Product Name</label><input id="productName" placeholder="Product name">
+  <label>Price (Rs.)</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="Product price">
+  <label>Image URL</label><input id="productImage" type="url" placeholder="https://...">
+  <button onclick="addProduct()">Add Product</button>
+  <p id="productMessage" class="muted"></p>
+ </div>
+ <button onclick="loadProducts()">Refresh Products</button><div id="productsData" class="tablewrap"></div>
+</section>
+
+<section id="orders" class="section hidden">
+ <h2>Orders Management</h2><button onclick="loadTable('rgn_orders','ordersData')">Refresh Orders</button><div id="ordersData" class="tablewrap"></div>
+</section>
+
+<section id="wallets" class="section hidden">
+ <h2>Wallet Records</h2><button onclick="loadTable('rgn_wallets','walletsData')">Refresh Wallets</button><div id="walletsData" class="tablewrap"></div>
+ <h3>Wallet Transactions</h3><button onclick="loadTable('rgn_wallet_transactions','walletTransactionsData')">Refresh Transactions</button><div id="walletTransactionsData" class="tablewrap"></div>
+</section>
+
+<section id="withdrawals" class="section hidden">
+ <h2>Withdrawal Requests</h2><button onclick="loadTable('rgn_withdrawals','withdrawalsData')">Refresh Withdrawals</button><div id="withdrawalsData" class="tablewrap"></div>
+</section>
+
+<section id="commissions" class="section hidden">
+ <h2>Commission Records</h2><p class="muted">Commission rates and records depend on your database setup.</p>
+ <button onclick="loadTable('rgn_commissions','commissionRecords')">Refresh Records</button><div id="commissionRecords" class="tablewrap"></div>
+</section>
+
+<section id="payments" class="section hidden">
+ <h2>Customer Payment Requests</h2><p class="muted">Verify the transaction before approving a payment request.</p>
+ <button onclick="loadPayments()">Refresh Requests</button><div id="paymentsData" class="tablewrap"></div>
+</section>
+
+<section id="notifications" class="section hidden">
+ <h2>Notifications</h2>
+ <div class="panel">
+  <label>Customer ID (UUID)</label><input id="notificationCustomer" placeholder="Customer UUID">
+  <label>Message</label><textarea id="notificationMessage" placeholder="Write notification"></textarea>
+  <button onclick="sendNotification()">Send Notification</button>
+  <p id="notificationResult" class="muted"></p>
+ </div>
+ <button onclick="loadTable('rgn_notifications','notificationsData')">Refresh Notifications</button><div id="notificationsData" class="tablewrap"></div>
+</section>
+
+<section id="settings" class="section hidden">
+ <h2>Admin Settings</h2>
+ <div class="panel">
+  <p>Signed-in admin account:</p><p id="adminEmail" class="status">Loading...</p>
+  <p class="muted">Admin permissions are controlled by your Supabase account and database policies.</p>
+  <button onclick="refreshDashboard()">Refresh Dashboard</button>
+  <button class="danger" onclick="logout()">Logout</button>
+ </div>
+</section>
 </div>
-
-<nav>
-<button class="active" onclick="showSection('home',this)">Dashboard</button>
-<button onclick="showSection('customers',this)">Customers</button>
-<button onclick="showSection('income',this)">Manage Income</button>
-<button onclick="showSection('sendPayment',this)">Send Payment</button>
-<button onclick="showSection('paymentHistory',this)">Payment History</button>
-<button onclick="showSection('products',this)">Products</button>
-<button onclick="showSection('orders',this)">Orders</button>
-<button onclick="showSection('wallets',this)">Wallets</button>
-<button onclick="showSection('withdrawals',this)">Withdrawals</button>
-<button onclick="showSection('commissions',this)">Commissions</button>
-<button onclick="showSection('payments',this)">Payment Requests</button>
-<button onclick="showSection('notifications',this)">Notifications</button>
-</nav>
-
-<section id="home" class="panel">
-<h2>Welcome to RGN Admin</h2>
-<p>Manage your RGN network from one dashboard.</p>
-<p class="muted">Verify all payment and withdrawal details before approval.</p>
-<button onclick="refreshDashboard()">Refresh Dashboard</button>
-</section>
-
-<section id="customers" class="panel hidden">
-<h2>Customer Management</h2>
-<button onclick="loadCustomers()">Refresh Customers</button>
-<div id="customersData" class="tablewrap"></div>
-</section>
-
-<section id="income" class="panel hidden">
-<h2>Manage Customer Income</h2>
-<p class="muted">یہاں کسٹمر کے اکاؤنٹ میں آمدنی کا ریکارڈ شامل کریں۔</p>
-
-<label>Select Customer</label>
-<select id="incomeCustomer">
-<option value="">Loading customers...</option>
-</select>
-
-<label>Income Amount (Rs.)</label>
-<input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
-
-<label>Income Type</label>
-<select id="incomeType">
-<option value="">Select Income Type</option>
-<option value="Referral">Referral Income</option>
-<option value="Team">Team Income</option>
-<option value="Sales">Sales Income</option>
-<option value="Bonus">Bonus</option>
-<option value="Other">Other Income</option>
-</select>
-
-<label>Description</label>
-<textarea id="incomeDescription" placeholder="Income details"></textarea>
-
-<button onclick="addIncome()">Add Customer Income</button>
-<p id="incomeMessage" class="muted"></p>
-
-<h3>Income Records</h3>
-<button onclick="loadIncomeHistory()">Refresh Income</button>
-<div id="incomeData" class="tablewrap"></div>
-</section>
-
-<section id="sendPayment" class="panel hidden">
-<h2>Send Payment to Customer</h2>
-<p class="muted">پہلے JazzCash یا Easypaisa سے حقیقی رقم منتقل کریں، پھر یہاں Paid منتخب کرکے ریکارڈ محفوظ کریں۔</p>
-
-<label>Select Customer</label>
-<select id="payCustomer">
-<option value="">Loading customers...</option>
-</select>
-
-<label>Payment Amount (Rs.)</label>
-<input id="payAmount" type="number" min="0.01" step="0.01" placeholder="Enter payment amount">
-
-<label>Payment Method</label>
-<select id="payMethod">
-<option value="">Select Method</option>
-<option value="JazzCash">JazzCash</option>
-<option value="Easypaisa">Easypaisa</option>
-</select>
-
-<label>Customer Account Number</label>
-<input id="payAccount" placeholder="JazzCash / Easypaisa account number">
-
-<label>Transaction ID</label>
-<input id="payTransaction" placeholder="Transaction ID (if available)">
-
-<label>Payment Status</label>
-<select id="payStatus">
-<option value="pending">Not Sent / Pending</option>
-<option value="paid">Paid / Transfer Completed</option>
-</select>
-
-<label>Description</label>
-<textarea id="payDescription" placeholder="Payment details"></textarea>
-
-<button onclick="sendCustomerPayment()">Save Payment Record</button>
-<p id="payMessage" class="muted"></p>
-</section>
-
-<section id="paymentHistory" class="panel hidden">
-<h2>Customer Payment History</h2>
-<button onclick="loadCustomerPayments()">Refresh History</button>
-<div id="customerPaymentsData" class="tablewrap"></div>
-</section>
-
-<section id="products" class="panel hidden">
-<h2>Product Management</h2>
-<form id="productForm">
-<label>Product Name</label>
-<input id="productName" required>
-<label>Price (Rs.)</label>
-<input id="productPrice" type="number" min="0" step="0.01" required>
-<label>Image URL</label>
-<input id="productImage" type="url">
-<button type="submit">Add Product</button>
-</form>
-<div id="productsData" class="tablewrap"></div>
-</section>
-
-<section id="orders" class="panel hidden">
-<h2>Orders Management</h2>
-<button onclick="loadTable('rgn_orders','ordersData')">Refresh Orders</button>
-<div id="ordersData" class="tablewrap"></div>
-</section>
-
-<section id="wallets" class="panel hidden">
-<h2>Wallet Records</h2>
-<button onclick="loadTable('rgn_wallets','walletsData')">Refresh Wallets</button>
-<div id="walletsData" class="tablewrap"></div>
-<h2>Wallet Transactions</h2>
-<button onclick="loadTable('rgn_wallet_transactions','walletTransactionsData')">Refresh Transactions</button>
-<div id="walletTransactionsData" class="tablewrap"></div>
-</section>
-
-<section id="withdrawals" class="panel hidden">
-<h2>Withdrawal Requests</h2>
-<button onclick="loadTable('rgn_withdrawals','withdrawalsData')">Refresh Withdrawals</button>
-<div id="withdrawalsData" class="tablewrap"></div>
-</section>
-
-<section id="commissions" class="panel hidden">
-<h2>Commission Settings</h2>
-<p class="muted">Enter only officially approved rates. Default rates are zero.</p>
-<div id="commissionSettings"></div>
-<button onclick="saveCommissions()">Save Commission Rates</button>
-<h2>Commission Records</h2>
-<button onclick="loadTable('rgn_commissions','commissionRecords')">Refresh Records</button>
-<div id="commissionRecords" class="tablewrap"></div>
-</section>
-
-<section id="payments" class="panel hidden">
-<h2>Customer Payment Requests</h2>
-<p class="muted">Check the transaction with JazzCash or Easypaisa before approval.</p>
-<button onclick="loadPayments()">Refresh Payment Requests</button>
-<div id="paymentsData" class="tablewrap"></div>
-</section>
-
-<section id="notifications" class="panel hidden">
-<h2>Notifications</h2>
-<label>Customer ID</label>
-<input id="notificationCustomer" placeholder="Customer UUID">
-<label>Message</label>
-<textarea id="notificationMessage" placeholder="Write notification"></textarea>
-<button onclick="sendNotification()">Send Notification</button>
-<button onclick="loadTable('rgn_notifications','notificationsData')">Refresh Notifications</button>
-<div id="notificationsData" class="tablewrap"></div>
-</section>
-
-</section>
 </main>
+
+<div class="bottomnav">
+ <button class="active" onclick="showSection('home',this)"><span>⌂</span>Home</button>
+ <button onclick="showSection('customers',this)"><span>♧</span>Team</button>
+ <button onclick="showSection('products',this)"><span>▣</span>Products</button>
+ <button onclick="showSection('orders',this)"><span>🛒</span>Orders</button>
+ <button onclick="showSection('wallets',this)"><span>👛</span>Wallet</button>
+ <button onclick="showSection('notifications',this)"><span>♢</span>Alerts</button>
+</div>
 
 <script>
 const SUPABASE_URL="https://raahpaddjaordalhlmkr.supabase.co";
 const SUPABASE_KEY="sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let customerCache=[];
 
-function message(t){
-document.getElementById("message").textContent=t;
-}
-
+function el(id){return document.getElementById(id)}
 function safe(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"
-}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function money(v){
-return "Rs. "+Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2});
-}
-
-async function start(){
-const {data:{session},error}=await db.auth.getSession();
-
-if(error||!session){
-message("Please login first. Opening login page...");
-setTimeout(()=>location.href="index.html",1500);
-return;
-}
-
-const {data:profile,error:profileError}=await db
-.from("rgn_profiles")
-.select("role,approval_status")
-.eq("id",session.user.id)
-.maybeSingle();
-
-if(profileError||!profile||profile.role!=="admin"){
-message("Admin access denied. Login with admin account.");
-return;
-}
-
-document.getElementById("dashboard").classList.remove("hidden");
-message("Admin account connected successfully.");
-await refreshDashboard();
-await loadCustomerOptions();
-}
-
-async function logout(){
-await db.auth.signOut();
-location.href="index.html";
-}
-
+function money(v){return "Rs. "+Number(v||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toggleMenu(){el("menu").classList.toggle("hidden")}
 function showSection(id,btn){
-document.querySelectorAll("main .panel").forEach(s=>s.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-
-if(id==="customers")loadCustomers();
-if(id==="income"){loadCustomerOptions();loadIncomeHistory();}
-if(id==="sendPayment")loadCustomerOptions();
-if(id==="paymentHistory")loadCustomerPayments();
-if(id==="products")loadProducts();
-if(id==="orders")loadTable("rgn_orders","ordersData");
-if(id==="wallets"){
-loadTable("rgn_wallets","walletsData");
-loadTable("rgn_wallet_transactions","walletTransactionsData");
+ document.querySelectorAll(".section").forEach(x=>x.classList.add("hidden"));
+ if(el(id))el(id).classList.remove("hidden");
+ el("menu").classList.add("hidden");
+ document.querySelectorAll(".bottomnav button").forEach(x=>x.classList.remove("active"));
+ if(btn&&btn.closest(".bottomnav"))btn.classList.add("active");
+ if(id==="customers")loadCustomers();
+ if(id==="income"){loadCustomerOptions();loadIncomeHistory()}
+ if(id==="sendPayment")loadCustomerOptions();
+ if(id==="paymentHistory")loadCustomerPayments();
+ if(id==="products")loadProducts();
 }
-if(id==="withdrawals")loadTable("rgn_withdrawals","withdrawalsData");
-if(id==="commissions"){
-loadCommissionSettings();
-loadTable("rgn_commissions","commissionRecords");
+async function logout(){
+ await db.auth.signOut();
+ location.href="index.html";
 }
-if(id==="payments")loadPayments();
-if(id==="notifications")loadTable("rgn_notifications","notificationsData");
+async function start(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){el("message").textContent="Admin login required. Please login first.";return}
+ currentUser=data.session.user;
+ const {data:profile,error:profileError}=await db.from("rgn_profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(profileError){el("message").textContent="Profile error: "+profileError.message;return}
+ if(!profile||profile.role!=="admin"){el("message").textContent="Access denied. This account is not an admin.";return}
+ el("message").textContent="";
+ el("adminEmail").textContent=currentUser.email||currentUser.id;
+ el("app").classList.remove("hidden");
+ await refreshDashboard();
 }
-
 async function countRows(table){
-const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
-return error?"—":(count??0);
+ const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+ return error?0:(count||0);
 }
-
 async function refreshDashboard(){
-document.getElementById("totalCustomers").textContent=await countRows("rgn_profiles");
-
-const {count,error}=await db.from("rgn_profiles")
-.select("*",{count:"exact",head:true})
-.eq("approval_status","pending");
-
-document.getElementById("pendingCustomers").textContent=error?"—":(count??0);
-document.getElementById("totalProducts").textContent=await countRows("rgn_products");
-document.getElementById("totalOrders").textContent=await countRows("rgn_orders");
-document.getElementById("totalWithdrawals").textContent=await countRows("rgn_withdrawals");
-document.getElementById("totalPayments").textContent=await countRows("rgn_payment_requests");
+ const tables=["rgn_profiles","rgn_products","rgn_orders","rgn_withdrawals","rgn_customer_payments"];
+ const values=await Promise.all(tables.map(countRows));
+ el("totalCustomers").textContent=values[0];
+ el("totalProducts").textContent=values[1];
+ el("totalOrders").textContent=values[2];
+ el("totalWithdrawals").textContent=values[3];
+ el("totalPayments").textContent=values[4];
+ const {data}=await db.from("rgn_profiles").select("*");
+ el("pendingCustomers").textContent=(data||[]).filter(p=>p.role!=="admin"&&p.approval_status!=="approved").length;
 }
-
-async function loadCustomerOptions(){
-const selects=["incomeCustomer","payCustomer"];
-
-selects.forEach(id=>{
-document.getElementById(id).innerHTML='<option value="">Loading customers...</option>';
-});
-
-const {data,error}=await db.from("rgn_profiles")
-.select("id,name,full_name,email,role")
-.neq("role","admin")
-.order("created_at",{ascending:false})
-.limit(500);
-
-if(error){
-selects.forEach(id=>{
-document.getElementById(id).innerHTML='<option value="">Error loading customers</option>';
-});
-return;
-}
-
-selects.forEach(id=>{
-const el=document.getElementById(id);
-el.innerHTML='<option value="">Select Customer</option>';
-
-(data||[]).forEach(p=>{
-const option=document.createElement("option");
-option.value=p.id;
-option.textContent=(p.full_name||p.name||"Customer")+" — "+(p.email||p.id);
-el.appendChild(option);
-});
-});
-}
-
 async function loadCustomers(){
-const box=document.getElementById("customersData");
-box.textContent="Loading...";
-
-const {data,error}=await db.from("rgn_profiles")
-.select("*").order("created_at",{ascending:false}).limit(100);
-
-if(error){box.textContent=error.message;return;}
-if(!data.length){box.textContent="No customer records found.";return;}
-
-box.innerHTML="<table><tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
-data.map(p=>`<tr>
-<td>${safe(p.id)}</td>
-<td>${safe(p.full_name||p.name||"—")}</td>
-<td>${safe(p.email||"—")}</td>
-<td>${safe(p.role||"—")}</td>
-<td>${safe(p.approval_status||"—")}</td>
-<td>${p.role!=="admin"&&p.approval_status!=="approved"?
-`<button onclick="approveCustomer('${safe(p.id)}')">Approve</button>`:"—"}</td>
-</tr>`).join("")+"</table>";
+ const box=el("customersData");box.textContent="Loading customers...";
+ const {data,error}=await db.from("rgn_profiles").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){box.textContent=error.message;return}
+ if(!data?.length){box.textContent="No customers found.";return}
+ box.innerHTML="<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
+ data.map(p=>`<tr><td>${safe(p.full_name||p.name||"—")}</td><td>${safe(p.email||"—")}</td><td>${safe(p.role||"—")}</td><td>${safe(p.approval_status||"—")}</td><td>${p.role!=="admin"&&p.approval_status!=="approved"?`<button onclick="approveCustomer('${safe(p.id)}')">Approve</button>`:"—"}</td></tr>`).join("")+"</table>";
 }
-
 async function approveCustomer(id){
-if(!confirm("Approve this customer?"))return;
-const {error}=await db.from("rgn_profiles")
-.update({approval_status:"approved"}).eq("id",id);
-if(error){alert(error.message);return;}
-alert("Customer approved.");
-loadCustomers();
-refreshDashboard();
+ if(!confirm("Approve this customer?"))return;
+ const {error}=await db.from("rgn_profiles").update({approval_status:"approved"}).eq("id",id);
+ if(error){alert(error.message);return}
+ alert("Customer approved.");loadCustomers();refreshDashboard();
 }
-
-/* ADD INCOME */
+async function loadCustomerOptions(){
+ const selects=[el("incomeCustomer"),el("payCustomer")];
+ selects.forEach(s=>s.innerHTML='<option value="">Loading customers...</option>');
+ const {data,error}=await db.from("rgn_profiles").select("*").limit(500);
+ if(error){selects.forEach(s=>s.innerHTML='<option value="">'+safe(error.message)+'</option>');return}
+ customerCache=(data||[]).filter(p=>p.role!=="admin");
+ const options='<option value="">Select customer</option>'+customerCache.map(p=>`<option value="${safe(p.id)}">${safe(p.full_name||p.name||p.email||p.id)} — ${safe(p.id)}</option>`).join("");
+ selects.forEach(s=>s.innerHTML=options);
+}
 async function addIncome(){
-const customer=document.getElementById("incomeCustomer").value;
-const amount=Number(document.getElementById("incomeAmount").value);
-const type=document.getElementById("incomeType").value;
-const description=document.getElementById("incomeDescription").value.trim();
-const result=document.getElementById("incomeMessage");
-
-if(!customer||!amount||amount<=0||!type){
-result.textContent="Select customer, income type and enter a valid amount.";
-return;
+ const customer=el("incomeCustomer").value,amount=Number(el("incomeAmount").value),type=el("incomeType").value;
+ const result=el("incomeMessage");
+ if(!customer||amount<=0||!type){result.textContent="Select customer, income type and valid amount.";return}
+ result.textContent="Saving...";
+ const {error}=await db.from("rgn_income_records").insert({customer_id:customer,amount,income_type:type,description:el("incomeDescription").value.trim()||null});
+ if(error){result.textContent="Error: "+error.message;return}
+ result.textContent="Income record saved successfully.";
+ el("incomeAmount").value="";el("incomeType").value="";el("incomeDescription").value="";
+ loadIncomeHistory();
 }
-
-result.textContent="Saving income...";
-
-const {error}=await db.from("rgn_income_records").insert({
-customer_id:customer,
-amount:amount,
-income_type:type,
-description:description||null
-});
-
-if(error){
-result.textContent="Income not saved: "+error.message;
-return;
-}
-
-result.textContent="Income record saved successfully.";
-document.getElementById("incomeAmount").value="";
-document.getElementById("incomeType").value="";
-document.getElementById("incomeDescription").value="";
-
-await loadIncomeHistory();
-}
-
-/* INCOME HISTORY */
 async function loadIncomeHistory(){
-const box=document.getElementById("incomeData");
-box.textContent="Loading income records...";
-
-const {data,error}=await db.from("rgn_income_records")
-.select("*").order("created_at",{ascending:false}).limit(200);
-
-if(error){box.textContent=error.message;return;}
-if(!data.length){box.textContent="No income records found.";return;}
-
-box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Date</th></tr>"+
-data.map(r=>`<tr>
-<td>${safe(r.customer_id)}</td>
-<td>${money(r.amount)}</td>
-<td>${safe(r.income_type)}</td>
-<td>${safe(r.description||"—")}</td>
-<td>${safe(r.created_at)}</td>
-</tr>`).join("")+"</table>";
+ const box=el("incomeData");box.textContent="Loading...";
+ const {data,error}=await db.from("rgn_income_records").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){box.textContent=error.message;return}
+ if(!data?.length){box.textContent="No income records found.";return}
+ box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Date</th></tr>"+data.map(r=>`<tr><td>${safe(r.customer_id)}</td><td>${money(r.amount)}</td><td>${safe(r.income_type)}</td><td>${safe(r.description||"—")}</td><td>${safe(r.created_at)}</td></tr>`).join("")+"</table>";
 }
-
-/* RECORD CUSTOMER PAYMENT */
 async function sendCustomerPayment(){
-const customer=document.getElementById("payCustomer").value;
-const amount=Number(document.getElementById("payAmount").value);
-const method=document.getElementById("payMethod").value;
-const account=document.getElementById("payAccount").value.trim();
-const transaction=document.getElementById("payTransaction").value.trim();
-const status=document.getElementById("payStatus").value;
-const description=document.getElementById("payDescription").value.trim();
-const result=document.getElementById("payMessage");
-
-if(!customer||!amount||amount<=0||!method||!account){
-result.textContent="Select customer, amount, payment method and account number.";
-return;
+ const customer=el("payCustomer").value,amount=Number(el("payAmount").value),method=el("payMethod").value,account=el("payAccount").value.trim(),status=el("payStatus").value;
+ const result=el("payMessage");
+ if(!customer||amount<=0||!method||!account){result.textContent="Select customer, amount, method and account number.";return}
+ if(status==="paid"&&!confirm("Have you actually transferred the money?"))return;
+ result.textContent="Saving payment...";
+ const {error}=await db.from("rgn_customer_payments").insert({
+  customer_id:customer,amount,payment_method:method,account_number:account,
+  transaction_id:el("payTransaction").value.trim()||null,status,
+  description:el("payDescription").value.trim()||null
+ });
+ if(error){result.textContent="Error: "+error.message;return}
+ result.textContent="Payment record saved.";
+ ["payAmount","payMethod","payAccount","payTransaction","payDescription"].forEach(id=>el(id).value="");
 }
-
-if(status==="paid"&&!confirm("Confirm that the money has actually been transferred to this customer?")){
-return;
-}
-
-result.textContent="Saving payment record...";
-
-const {error}=await db.from("rgn_customer_payments").insert({
-customer_id:customer,
-amount:amount,
-payment_method:method,
-account_number:account,
-transaction_id:transaction||null,
-status:status,
-description:description||null
-});
-
-if(error){
-result.textContent="Payment record not saved: "+error.message;
-return;
-}
-
-result.textContent="Payment record saved successfully.";
-
-document.getElementById("payAmount").value="";
-document.getElementById("payMethod").value="";
-document.getElementById("payAccount").value="";
-document.getElementById("payTransaction").value="";
-document.getElementById("payDescription").value="";
-
-await loadCustomerPayments();
-}
-
-/* PAYMENT HISTORY */
 async function loadCustomerPayments(){
-const box=document.getElementById("customerPaymentsData");
-box.textContent="Loading payment history...";
-
-const {data,error}=await db.from("rgn_customer_payments")
-.select("*").order("created_at",{ascending:false}).limit(200);
-
-if(error){box.textContent=error.message;return;}
-if(!data.length){box.textContent="No customer payments found.";return;}
-
-box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr>"+
-data.map(p=>`<tr>
-<td>${safe(p.customer_id)}</td>
-<td>${money(p.amount)}</td>
-<td>${safe(p.payment_method)}</td>
-<td>${safe(p.account_number)}</td>
-<td>${safe(p.transaction_id||"—")}</td>
-<td>${safe(p.status)}</td>
-<td>${safe(p.created_at)}</td>
-</tr>`).join("")+"</table>";
+ const box=el("customerPaymentsData");box.textContent="Loading...";
+ const {data,error}=await db.from("rgn_customer_payments").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){box.textContent=error.message;return}
+ if(!data?.length){box.textContent="No payment records found.";return}
+ box.innerHTML="<table><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction</th><th>Status</th><th>Date</th></tr>"+data.map(p=>`<tr><td>${safe(p.customer_id)}</td><td>${money(p.amount)}</td><td>${safe(p.payment_method)}</td><td>${safe(p.account_number)}</td><td>${safe(p.transaction_id||"—")}</td><td>${safe(p.status)}</td><td>${safe(p.created_at)}</td></tr>`).join("")+"</table>";
 }
-
+async function addProduct(){
+ const name=el("productName").value.trim(),price=Number(el("productPrice").value),image_url=el("productImage").value.trim()||null;
+ if(!name||price<0||!Number.isFinite(price)){el("productMessage").textContent="Enter product name and valid price.";return}
+ const {error}=await db.from("rgn_products").insert({name,price,image_url});
+ if(error){el("productMessage").textContent=error.message;return}
+ el("productMessage").textContent="Product added successfully.";
+ el("productName").value="";el("productPrice").value="";el("productImage").value="";
+ loadProducts();refreshDashboard();
+}
 async function loadProducts(){
-const box=document.getElementById("productsData");
-box.textContent="Loading...";
-
-const {data,error}=await db.from("rgn_products")
-.select("*").order("created_at",{ascending:false});
-
-if(error){box.textContent=error.message;return;}
-if(!data.length){box.textContent="No products added yet.";return;}
-
-box.innerHTML="<table><tr><th>Image</th><th>Name</th><th>Price</th><th>Action</th></tr>"+
-data.map(p=>`<tr>
-<td>${p.image_url?`<img class="product-image" src="${safe(p.image_url)}" alt="">`:"—"}</td>
-<td>${safe(p.name||"—")}</td>
-<td>${money(p.price??0)}</td>
-<td><button class="danger" onclick="deleteProduct('${safe(p.id)}')">Delete</button></td>
-</tr>`).join("")+"</table>";
-}
-
-document.getElementById("productForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const product={
-name:document.getElementById("productName").value.trim(),
-price:Number(document.getElementById("productPrice").value),
-image_url:document.getElementById("productImage").value.trim()||null
-};
-
-const {error}=await db.from("rgn_products").insert(product);
-if(error){alert(error.message);return;}
-
-alert("Product added successfully.");
-e.target.reset();
-loadProducts();
-refreshDashboard();
-});
-
-async function deleteProduct(id){
-if(!confirm("Delete this product?"))return;
-const {error}=await db.from("rgn_products").delete().eq("id",id);
-if(error){alert(error.message);return;}
-alert("Product deleted.");
-loadProducts();
-refreshDashboard();
-}
-
-async function loadTable(table,elementId){
-const box=document.getElementById(elementId);
-box.textContent="Loading...";
-
-const {data,error}=await db.from(table).select("*").limit(100);
-if(error){box.textContent=error.message;return;}
-if(!data.length){box.textContent="No records found.";return;}
-
-const columns=Object.keys(data[0]);
-box.innerHTML="<table><tr>"+columns.map(c=>`<th>${safe(c)}</th>`).join("")+"</tr>"+
-data.map(row=>"<tr>"+columns.map(c=>
-`<td>${safe(typeof row[c]==="object"?JSON.stringify(row[c]):ro
+ const box=el("productsData");box.textContent="Loading products...";
+ const {data,error}=await db.from("rgn_products").select("*").order("c
