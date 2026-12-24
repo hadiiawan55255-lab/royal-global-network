@@ -341,7 +341,7 @@ async function sendCustomerPayment(){
  const customer=el("payCustomer").value,amount=Number(el("payAmount").value),method=el("payMethod").value,account=el("payAccount").value.trim(),status=el("payStatus").value;
  const result=el("payMessage");
  if(!customer||amount<=0||!method||!account){result.textContent="Select customer, amount, method and account number.";return}
- if(status==="paid"&&!confirm("Have you actually transferred the money?"))return;
+ Find in page میں تلاش کریں: async function loadProducts(){
  result.textContent="Saving payment...";
  const {error}=await db.from("rgn_customer_payments").insert({
   customer_id:customer,amount,payment_method:method,account_number:account,
