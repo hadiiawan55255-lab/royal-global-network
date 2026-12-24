@@ -234,17 +234,53 @@ async function logout(){
  location.href="index.html";
 }
 async function start(){
- const {data,error}=await db.auth.getSession();
- if(error||!data.session){el("message").textContent="Admin login required. Please login first.";return}
- currentUser=data.session.user;
- const {data:profile,error:profileError}=await db.from("rgn_profiles").select("*").eq("id",currentUser.id).maybeSingle();
- if(profileError){el("message").textContent="Profile error: "+profileError.message;return}
- if(!profile||profile.role!=="admin"){el("message").textContent="Access denied. This account is not an admin.";return}
- el("message").textContent="";
- el("adminEmail").textContent=currentUser.email||currentUser.id;
- el("app").classList.remove("hidden");
- await refreshDashboard();
+ try{
+  el("message").textContent="Connecting to Supabase...";
+
+  if(!window.supabase){
+   throw new Error("Supabase library load nahi hui.");
+  }
+
+  const sessionResult=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Connection timeout. Page reload karein.")),15000))
+  ]);
+
+  if(sessionResult.error) throw sessionResult.error;
+
+  const session=sessionResult.data.session;
+
+  if(!session){
+   el("message").textContent="Admin login required. Please login first.";
+   return;
+  }
+
+  currentUser=session.user;
+
+  const profileResult=await Promise.race([
+   db.from("rgn_profiles").select("role").eq("id",currentUser.id).maybeSingle(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Profile check timeout.")),15000))
+  ]);
+
+  if(profileResult.error) throw profileResult.error;
+
+  if(!profileResult.data || profileResult.data.role!=="admin"){
+   el("message").textContent="Access denied. Admin account nahi hai.";
+   return;
+  }
+
+  el("message").textContent="";
+  el("adminEmail").textContent=currentUser.email||currentUser.id;
+  el("app").classList.remove("hidden");
+
+  await refreshDashboard();
+
+ }catch(error){
+  el("message").textContent="Error: "+error.message;
+ }
 }
+
+window.addEventListener("load",start);
 async function countRows(table){
  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
  return error?0:(count||0);
