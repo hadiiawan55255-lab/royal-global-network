@@ -286,7 +286,7 @@ addRows("transactionList",records.transactions,["amount","transaction_type","des
 addRows("withdrawalList",withdrawals,["amount","status","payment_method","created_at"]);
 addRows("notificationList",records.notifications,["title","message","created_at"]);
 addRows("paymentRequestList",records.paymentRequests,["amount","payment_method","transaction_id","status","admin_note","created_at"]);
-
+addRows("receivedPaymentList",records.sentPayments,["amount","payment_method","account_number","transaction_id","status","description","created_at"]);
 renderProducts(records.products||[]);
 }
 
