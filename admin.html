@@ -361,13 +361,4 @@ async function loadCustomerPayments(){
 }
 async function addProduct(){
  const name=el("productName").value.trim(),price=Number(el("productPrice").value),image_url=el("productImage").value.trim()||null;
- if(!name||price<0||!Number.isFinite(price)){el("productMessage").textContent="Enter product name and valid price.";return}
- const {error}=await db.from("rgn_products").insert({name,price,image_url});
- if(error){el("productMessage").textContent=error.message;return}
- el("productMessage").textContent="Product added successfully.";
- el("productName").value="";el("productPrice").value="";el("productImage").value="";
- loadProducts();refreshDashboard();
-}
-async function loadProducts(){
- const box=el("productsData");box.textContent="Loading products...";
- const {data,error}=await db.from("rgn_products").select("*").order("c
+ if(!name||price<0||!Number.isFinite(price)){el
