@@ -9,19 +9,18 @@
 <style>
 :root{--bg:#071426;--panel:#10233c;--panel2:#162e4b;--gold:#d6ad51;--text:#fff;--muted:#aebed0;--line:#29425f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:78px}
-header{height:70px;background:var(--panel);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:10}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:75px}
+header{height:70px;background:var(--panel);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:bold;font-size:17px}
-.brand h2{margin:0;color:var(--gold);font-size:19px}
-.brand small{color:var(--muted);font-size:10px;display:block;margin-top:3px}
-.menuBtn{font-size:26px;color:var(--gold);background:none;border:0;cursor:pointer}
+.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:bold}
+.brand h2{margin:0;color:var(--gold);font-size:18px}
+.brand small{color:var(--muted);font-size:10px}
+.menuBtn{font-size:27px;color:var(--gold);background:none;border:0}
 main{max-width:1200px;margin:auto;padding:15px}
 h2,h3{color:var(--gold)}
 h2{font-size:21px}
-h3{font-size:17px}
 .muted{color:var(--muted);font-size:13px}
-#message{padding:12px;color:var(--gold);text-align:center}
+#message{text-align:center;color:var(--gold);padding:14px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
 .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:14px}
 .card small{color:var(--muted)}
@@ -34,11 +33,10 @@ label{font-size:13px;color:#d7e0e9}
 .hidden{display:none!important}
 .tablewrap{overflow-x:auto;width:100%}
 table{width:100%;border-collapse:collapse;min-width:600px}
-td,th{padding:10px;border-bottom:1px solid var(--line);font-size:12px;text-align:left}
+td,th{padding:10px;border-bottom:1px solid var(--line);font-size:12px;text-align:left;overflow-wrap:anywhere}
 th{color:var(--gold)}
-#menu{position:fixed;right:12px;top:65px;width:225px;max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:10px;z-index:20;box-shadow:0 8px 25px #0009}
+#menu{position:fixed;right:12px;top:65px;width:225px;max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:10px;z-index:20}
 #menu button{display:block;width:100%;text-align:left;background:transparent;color:white;margin:0;padding:11px;border-bottom:1px solid var(--line)}
-#menu button:hover{color:var(--gold)}
 .bottomnav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--gold);display:flex;justify-content:space-around;padding:8px 2px;z-index:9}
 .bottomnav button{background:none;color:var(--muted);font-size:10px;padding:5px 3px;margin:0;flex:1}
 .bottomnav button span{display:block;font-size:19px;margin-bottom:3px}
@@ -79,6 +77,7 @@ th{color:var(--gold)}
 <div id="message">Checking admin account...</div>
 
 <div id="app" class="hidden">
+
 <section id="home" class="section">
  <h2>Welcome to RGN Admin 👑</h2>
  <p class="muted">Manage your Royal Global Network from one place.</p>
@@ -88,7 +87,7 @@ th{color:var(--gold)}
   <div class="card"><small>Total Products</small><strong id="totalProducts">0</strong></div>
   <div class="card"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
   <div class="card"><small>Withdrawals</small><strong id="totalWithdrawals">0</strong></div>
-  <div class="card"><small>Payment Requests</small><strong id="totalPayments">0</strong></div>
+  <div class="card"><small>Payment Records</small><strong id="totalPayments">0</strong></div>
  </div>
  <div class="panel">
   <h3>Admin Control Center</h3>
@@ -106,7 +105,7 @@ th{color:var(--gold)}
  <h2>Manage Customer Income</h2>
  <div class="panel">
   <label>Select Customer</label><select id="incomeCustomer"></select>
-  <label>Income Amount (Rs.)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+  <label>Income Amount (Rs.)</label><input id="incomeAmount" type="number" min="0.01" step="0.01">
   <label>Income Type</label>
   <select id="incomeType"><option value="">Select type</option><option>Referral</option><option>Team</option><option>Sales</option><option>Bonus</option><option>Other</option></select>
   <label>Description</label><textarea id="incomeDescription" placeholder="Income details"></textarea>
@@ -119,9 +118,9 @@ th{color:var(--gold)}
 <section id="sendPayment" class="section hidden">
  <h2>Send Payment to Customer</h2>
  <div class="panel">
-  <p class="muted">پہلے JazzCash یا Easypaisa سے حقیقی رقم منتقل کریں۔ اس کے بعد Paid منتخب کرکے ریکارڈ محفوظ کریں۔ یہ فارم خود رقم منتقل نہیں کرتا۔</p>
+  <p class="muted">پہلے JazzCash یا Easypaisa سے رقم منتقل کریں۔ یہ فارم خود رقم منتقل نہیں کرتا، صرف ادائیگی کا ریکارڈ محفوظ کرتا ہے۔</p>
   <label>Select Customer</label><select id="payCustomer"></select>
-  <label>Payment Amount (Rs.)</label><input id="payAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+  <label>Payment Amount (Rs.)</label><input id="payAmount" type="number" min="0.01" step="0.01">
   <label>Payment Method</label><select id="payMethod"><option value="">Select method</option><option>JazzCash</option><option>Easypaisa</option></select>
   <label>Customer Account Number</label><input id="payAccount" placeholder="Customer account number">
   <label>Transaction ID</label><input id="payTransaction" placeholder="Transaction ID">
@@ -141,7 +140,7 @@ th{color:var(--gold)}
  <h2>Product Management</h2>
  <div class="panel">
   <label>Product Name</label><input id="productName" placeholder="Product name">
-  <label>Price (Rs.)</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="Product price">
+  <label>Price (Rs.)</label><input id="productPrice" type="number" min="0" step="0.01">
   <label>Image URL</label><input id="productImage" type="url" placeholder="https://...">
   <button onclick="addProduct()">Add Product</button>
   <p id="productMessage" class="muted"></p>
@@ -163,12 +162,12 @@ th{color:var(--gold)}
 </section>
 
 <section id="commissions" class="section hidden">
- <h2>Commission Records</h2><p class="muted">Commission rates and records depend on your database setup.</p>
- <button onclick="loadTable('rgn_commissions','commissionRecords')">Refresh Records</button><div id="commissionRecords" class="tablewrap"></div>
+ <h2>Commission Records</h2><button onclick="loadTable('rgn_commissions','commissionRecords')">Refresh Records</button><div id="commissionRecords" class="tablewrap"></div>
 </section>
 
 <section id="payments" class="section hidden">
- <h2>Customer Payment Requests</h2><p class="muted">Verify the transaction before approving a payment request.</p>
+ <h2>Customer Payment Requests</h2>
+ <p class="muted">Verify the transaction before approving a payment request.</p>
  <button onclick="loadPayments()">Refresh Requests</button><div id="paymentsData" class="tablewrap"></div>
 </section>
 
@@ -192,6 +191,7 @@ th{color:var(--gold)}
   <button class="danger" onclick="logout()">Logout</button>
  </div>
 </section>
+
 </div>
 </main>
 
@@ -207,49 +207,59 @@ th{color:var(--gold)}
 <script>
 const SUPABASE_URL="https://raahpaddjaordalhlmkr.supabase.co";
 const SUPABASE_KEY="sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let db=null;
 let currentUser=null;
 let customerCache=[];
 
 function el(id){return document.getElementById(id)}
-function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
 }
-function money(v){return "Rs. "+Number(v||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function toggleMenu(){el("menu").classList.toggle("hidden")}
+
+function money(value){
+ return "Rs. "+Number(value||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function toggleMenu(){
+ el("menu").classList.toggle("hidden");
+}
+
 function showSection(id,btn){
- document.querySelectorAll(".section").forEach(x=>x.classList.add("hidden"));
+ document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden")});
  if(el(id))el(id).classList.remove("hidden");
  el("menu").classList.add("hidden");
- document.querySelectorAll(".bottomnav button").forEach(x=>x.classList.remove("active"));
+
+ document.querySelectorAll(".bottomnav button").forEach(function(b){b.classList.remove("active")});
  if(btn&&btn.closest(".bottomnav"))btn.classList.add("active");
+
  if(id==="customers")loadCustomers();
  if(id==="income"){loadCustomerOptions();loadIncomeHistory()}
  if(id==="sendPayment")loadCustomerOptions();
  if(id==="paymentHistory")loadCustomerPayments();
  if(id==="products")loadProducts();
 }
+
 async function logout(){
- await db.auth.signOut();
+ if(db)await db.auth.signOut();
  location.href="index.html";
 }
+
 async function start(){
  try{
   el("message").textContent="Connecting to Supabase...";
 
-  if(!window.supabase){
-   throw new Error("Supabase library load nahi hui.");
-  }
+  if(!window.supabase)throw new Error("Supabase library load nahi hui. Internet check karein.");
 
-  const sessionResult=await Promise.race([
-   db.auth.getSession(),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Connection timeout. Page reload karein.")),15000))
-  ]);
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-  if(sessionResult.error) throw sessionResult.error;
+  const result=await db.auth.getSession();
+  if(result.error)throw result.error;
 
-  const session=sessionResult.data.session;
-
+  const session=result.data.session;
   if(!session){
    el("message").textContent="Admin login required. Please login first.";
    return;
@@ -257,15 +267,11 @@ async function start(){
 
   currentUser=session.user;
 
-  const profileResult=await Promise.race([
-   db.from("rgn_profiles").select("role").eq("id",currentUser.id).maybeSingle(),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Profile check timeout.")),15000))
-  ]);
+  const profile=await db.from("rgn_profiles").select("role").eq("id",currentUser.id).maybeSingle();
+  if(profile.error)throw profile.error;
 
-  if(profileResult.error) throw profileResult.error;
-
-  if(!profileResult.data || profileResult.data.role!=="admin"){
-   el("message").textContent="Access denied. Admin account nahi hai.";
+  if(!profile.data||profile.data.role!=="admin"){
+   el("message").textContent="Access denied. This account is not an admin.";
    return;
   }
 
@@ -276,89 +282,228 @@ async function start(){
   await refreshDashboard();
 
  }catch(error){
-  el("message").textContent="Error: "+error.message;
+  el("message").textContent="Error: "+(error.message||String(error));
  }
 }
 
 window.addEventListener("load",start);
+
 async function countRows(table){
- const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
- return error?0:(count||0);
+ const result=await db.from(table).select("*",{count:"exact",head:true});
+ return result.error?0:(result.count||0);
 }
+
 async function refreshDashboard(){
+ el("message").textContent="Refreshing dashboard...";
  const tables=["rgn_profiles","rgn_products","rgn_orders","rgn_withdrawals","rgn_customer_payments"];
  const values=await Promise.all(tables.map(countRows));
- el("totalCustomers").textContent=values[0];
+
+ el("totalCustomers").textContent=Math.max(0,values[0]-1);
  el("totalProducts").textContent=values[1];
  el("totalOrders").textContent=values[2];
  el("totalWithdrawals").textContent=values[3];
  el("totalPayments").textContent=values[4];
- const {data}=await db.from("rgn_profiles").select("*");
- el("pendingCustomers").textContent=(data||[]).filter(p=>p.role!=="admin"&&p.approval_status!=="approved").length;
+
+ const result=await db.from("rgn_profiles").select("*");
+ if(!result.error){
+  const customers=(result.data||[]).filter(function(p){return p.role!=="admin"});
+  el("totalCustomers").textContent=customers.length;
+  el("pendingCustomers").textContent=customers.filter(function(p){return p.approval_status!=="approved"}).length;
+ }
+ el("message").textContent="";
 }
+
 async function loadCustomers(){
- const box=el("customersData");box.textContent="Loading customers...";
- const {data,error}=await db.from("rgn_profiles").select("*").order("created_at",{ascending:false}).limit(200);
- if(error){box.textContent=error.message;return}
- if(!data?.length){box.textContent="No customers found.";return}
+ const box=el("customersData");
+ box.textContent="Loading customers...";
+
+ const result=await db.from("rgn_profiles").select("*").order("created_at",{ascending:false}).limit(200);
+ if(result.error){box.textContent="Error: "+result.error.message;return}
+
+ const data=(result.data||[]).filter(function(p){return p.role!=="admin"});
+ if(!data.length){box.textContent="No customers found.";return}
+
  box.innerHTML="<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
- data.map(p=>`<tr><td>${safe(p.full_name||p.name||"—")}</td><td>${safe(p.email||"—")}</td><td>${safe(p.role||"—")}</td><td>${safe(p.approval_status||"—")}</td><td>${p.role!=="admin"&&p.approval_status!=="approved"?`<button onclick="approveCustomer('${safe(p.id)}')">Approve</button>`:"—"}</td></tr>`).join("")+"</table>";
+ data.map(function(p){
+  const action=p.approval_status!=="approved"
+   ?'<button data-approve="'+safe(p.id)+'">Approve</button>'
+   :"Approved";
+  return "<tr><td>"+safe(p.full_name||p.name||"—")+"</td><td>"+safe(p.email||"—")+"</td><td>"+safe(p.role||"customer")+"</td><td>"+safe(p.approval_status||"pending")+"</td><td>"+action+"</td></tr>";
+ }).join("")+"</table>";
+
+ box.querySelectorAll("[data-approve]").forEach(function(button){
+  button.addEventListener("click",function(){approveCustomer(button.getAttribute("data-approve"))});
+ });
 }
+
 async function approveCustomer(id){
  if(!confirm("Approve this customer?"))return;
- const {error}=await db.from("rgn_profiles").update({approval_status:"approved"}).eq("id",id);
- if(error){alert(error.message);return}
- alert("Customer approved.");loadCustomers();refreshDashboard();
+ const result=await db.from("rgn_profiles").update({approval_status:"approved"}).eq("id",id);
+ if(result.error){alert(result.error.message);return}
+ alert("Customer approved.");
+ await loadCustomers();
+ await refreshDashboard();
 }
+
 async function loadCustomerOptions(){
  const selects=[el("incomeCustomer"),el("payCustomer")];
- selects.forEach(s=>s.innerHTML='<option value="">Loading customers...</option>');
- const {data,error}=await db.from("rgn_profiles").select("*").limit(500);
- if(error){selects.forEach(s=>s.innerHTML='<option value="">'+safe(error.message)+'</option>');return}
- customerCache=(data||[]).filter(p=>p.role!=="admin");
- const options='<option value="">Select customer</option>'+customerCache.map(p=>`<option value="${safe(p.id)}">${safe(p.full_name||p.name||p.email||p.id)} — ${safe(p.id)}</option>`).join("");
- selects.forEach(s=>s.innerHTML=options);
+ selects.forEach(function(s){s.innerHTML='<option value="">Loading customers...</option>'});
+
+ const result=await db.from("rgn_profiles").select("*").limit(500);
+ if(result.error){
+  selects.forEach(function(s){s.innerHTML='<option value="">'+safe(result.error.message)+'</option>'});
+  return;
+ }
+
+ customerCache=(result.data||[]).filter(function(p){return p.role!=="admin"});
+ const options='<option value="">Select customer</option>'+customerCache.map(function(p){
+  const name=p.full_name||p.name||p.email||p.id;
+  return '<option value="'+safe(p.id)+'">'+safe(name)+'</option>';
+ }).join("");
+
+ selects.forEach(function(s){s.innerHTML=options});
 }
+
 async function addIncome(){
- const customer=el("incomeCustomer").value,amount=Number(el("incomeAmount").value),type=el("incomeType").value;
- const result=el("incomeMessage");
- if(!customer||amount<=0||!type){result.textContent="Select customer, income type and valid amount.";return}
- result.textContent="Saving...";
- const {error}=await db.from("rgn_income_records").insert({customer_id:customer,amount,income_type:type,description:el("incomeDescription").value.trim()||null});
- if(error){result.textContent="Error: "+error.message;return}
- result.textContent="Income record saved successfully.";
- el("incomeAmount").value="";el("incomeType").value="";el("incomeDescription").value="";
- loadIncomeHistory();
+ const customer=el("incomeCustomer").value;
+ const amount=Number(el("incomeAmount").value);
+ const type=el("incomeType").value;
+ const resultBox=el("incomeMessage");
+
+ if(!customer||!Number.isFinite(amount)||amount<=0||!type){
+  resultBox.textContent="Select customer, income type and valid amount.";
+  return;
+ }
+
+ resultBox.textContent="Saving income...";
+ const result=await db.from("rgn_income_records").insert({
+  customer_id:customer,
+  amount:amount,
+  income_type:type,
+  description:el("incomeDescription").value.trim()||null
+ });
+
+ if(result.error){resultBox.textContent="Error: "+result.error.message;return}
+
+ resultBox.textContent="Income record saved successfully.";
+ el("incomeAmount").value="";
+ el("incomeType").value="";
+ el("incomeDescription").value="";
+ await loadIncomeHistory();
 }
+
 async function loadIncomeHistory(){
- const box=el("incomeData");box.textContent="Loading...";
- const {data,error}=await db.from("rgn_income_records").select("*").order("created_at",{ascending:false}).limit(200);
- if(error){box.textContent=error.message;return}
- if(!data?.length){box.textContent="No income records found.";return}
- box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Date</th></tr>"+data.map(r=>`<tr><td>${safe(r.customer_id)}</td><td>${money(r.amount)}</td><td>${safe(r.income_type)}</td><td>${safe(r.description||"—")}</td><td>${safe(r.created_at)}</td></tr>`).join("")+"</table>";
+ const box=el("incomeData");
+ box.textContent="Loading income records...";
+
+ const result=await db.from("rgn_income_records").select("*").order("created_at",{ascending:false}).limit(200);
+ if(result.error){box.textContent="Error: "+result.error.message;return}
+ if(!result.data||!result.data.length){box.textContent="No income records found.";return}
+
+ box.innerHTML="<table><tr><th>Customer ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Date</th></tr>"+
+ result.data.map(function(r){
+  return "<tr><td>"+safe(r.customer_id)+"</td><td>"+money(r.amount)+"</td><td>"+safe(r.income_type)+"</td><td>"+safe(r.description||"—")+"</td><td>"+safe(r.created_at)+"</td></tr>";
+ }).join("")+"</table>";
 }
+
 async function sendCustomerPayment(){
- const customer=el("payCustomer").value,amount=Number(el("payAmount").value),method=el("payMethod").value,account=el("payAccount").value.trim(),status=el("payStatus").value;
- const result=el("payMessage");
- if(!customer||amount<=0||!method||!account){result.textContent="Select customer, amount, method and account number.";return}
- Find in page میں تلاش کریں: async function loadProducts(){
- result.textContent="Saving payment...";
- const {error}=await db.from("rgn_customer_payments").insert({
-  customer_id:customer,amount,payment_method:method,account_number:account,
-  transaction_id:el("payTransaction").value.trim()||null,status,
+ const customer=el("payCustomer").value;
+ const amount=Number(el("payAmount").value);
+ const method=el("payMethod").value;
+ const account=el("payAccount").value.trim();
+ const status=el("payStatus").value;
+ const resultBox=el("payMessage");
+
+ if(!customer||!Number.isFinite(amount)||amount<=0||!method||!account){
+  resultBox.textContent="Select customer, amount, method and account number.";
+  return;
+ }
+
+ resultBox.textContent="Saving payment record...";
+ const result=await db.from("rgn_customer_payments").insert({
+  customer_id:customer,
+  amount:amount,
+  payment_method:method,
+  account_number:account,
+  transaction_id:el("payTransaction").value.trim()||null,
+  status:status,
   description:el("payDescription").value.trim()||null
  });
- if(error){result.textContent="Error: "+error.message;return}
- result.textContent="Payment record saved.";
- ["payAmount","payMethod","payAccount","payTransaction","payDescription"].forEach(id=>el(id).value="");
+
+ if(result.error){resultBox.textContent="Error: "+result.error.message;return}
+
+ resultBox.textContent="Payment record saved successfully.";
+ ["payAmount","payMethod","payAccount","payTransaction","payDescription"].forEach(function(id){el(id).value=""});
+ await loadCustomerPayments();
 }
+
 async function loadCustomerPayments(){
- const box=el("customerPaymentsData");box.textContent="Loading...";
- const {data,error}=await db.from("rgn_customer_payments").select("*").order("created_at",{ascending:false}).limit(200);
- if(error){box.textContent=error.message;return}
- if(!data?.length){box.textContent="No payment records found.";return}
- box.innerHTML="<table><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction</th><th>Status</th><th>Date</th></tr>"+data.map(p=>`<tr><td>${safe(p.customer_id)}</td><td>${money(p.amount)}</td><td>${safe(p.payment_method)}</td><td>${safe(p.account_number)}</td><td>${safe(p.transaction_id||"—")}</td><td>${safe(p.status)}</td><td>${safe(p.created_at)}</td></tr>`).join("")+"</table>";
+ const box=el("customerPaymentsData");
+ box.textContent="Loading payment history...";
+
+ const result=await db.from("rgn_customer_payments").select("*").order("created_at",{ascending:false}).limit(200);
+ if(result.error){box.textContent="Error: "+result.error.message;return}
+ if(!result.data||!result.data.length){box.textContent="No payment records fo
+und.";return}
+ box.innerHTML="<table><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction</th><th>Status</th><th>Date</th></tr>"+
+ data.map(p=>`<tr><td>${safe(p.customer_id)}</td><td>${money(p.amount)}</td><td>${safe(p.payment_method)}</td><td>${safe(p.account_number)}</td><td>${safe(p.transaction_id||"—")}</td><td>${safe(p.status)}</td><td>${safe(p.created_at)}</td></tr>`).join("")+"</table>";
 }
+
 async function addProduct(){
- const name=el("productName").value.trim(),price=Number(el("productPrice").value),image_url=el("productImage").value.trim()||null;
- if(!name||price<0||!Number.isFinite(price)){el
+ const name=el("productName").value.trim();
+ const price=Number(el("productPrice").value);
+ const image_url=el("productImage").value.trim()||null;
+ const result=el("productMessage");
+ if(!name||!Number.isFinite(price)||price<0){result.textContent="Enter product name and valid price.";return}
+ result.textContent="Saving product...";
+ const {error}=await db.from("rgn_products").insert({name,price,image_url});
+ if(error){result.textContent="Error: "+error.message;return}
+ result.textContent="Product added successfully.";
+ el("productName").value="";
+ el("productPrice").value="";
+ el("productImage").value="";
+ loadProducts();
+ refreshDashboard();
+}
+
+async function loadProducts(){
+ const box=el("productsData");
+ box.textContent="Loading products...";
+ const {data,error}=await db.from("rgn_products").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){box.textContent=error.message;return}
+ if(!data?.length){box.textContent="No products found.";return}
+ box.innerHTML="<table><tr><th>Name</th><th>Price</th><th>Image</th></tr>"+
+ data.map(p=>`<tr><td>${safe(p.name||"—")}</td><td>${money(p.price)}</td><td>${p.image_url?`<a href="${safe(p.image_url)}" target="_blank">View image</a>`:"—"}</td></tr>`).join("")+"</table>";
+}
+
+async function loadTable(table,elementId){
+ const box=el(elementId);
+ box.textContent="Loading...";
+ const {data,error}=await db.from(table).select("*").limit(200);
+ if(error){box.textContent="Error: "+error.message;return}
+ if(!data?.length){box.textContent="No records found.";return}
+ const columns=Object.keys(data[0]);
+ box.innerHTML="<table><tr>"+columns.map(c=>`<th>${safe(c)}</th>`).join("")+"</tr>"+
+ data.map(row=>"<tr>"+columns.map(c=>`<td>${safe(typeof row[c]==="object"&&row[c]!==null?JSON.stringify(row[c]):row[c]??"—")}</td>`).join("")+"</tr>").join("")+"</table>";
+}
+
+async function loadPayments(){
+ await loadTable("rgn_payment_requests","paymentsData");
+}
+
+async function sendNotification(){
+ const customer=el("notificationCustomer").value.trim();
+ const message=el("notificationMessage").value.trim();
+ const result=el("notificationResult");
+ if(!customer||!message){result.textContent="Enter customer ID and message.";return}
+ result.textContent="Sending notification...";
+ const {error}=await db.from("rgn_notifications").insert({customer_id:customer,message});
+ if(error){result.textContent="Error: "+error.message;return}
+ result.textContent="Notification sent successfully.";
+ el("notificationCustomer").value="";
+ el("notificationMessage").value="";
+ loadTable("rgn_notifications","notificationsData");
+}
+</script>
+</body>
+</html>
