@@ -437,17 +437,27 @@ async function sendCustomerPayment(){
  await loadCustomerPayments();
 }
 
+
 async function loadCustomerPayments(){
  const box=el("customerPaymentsData");
  box.textContent="Loading payment history...";
 
  const result=await db.from("rgn_customer_payments").select("*").order("created_at",{ascending:false}).limit(200);
- if(result.error){box.textContent="Error: "+result.error.message;return}
- if(!result.data||!result.data.length){box.textContent="No payment records fo
-und.";return}
+
+ if(result.error){
+  box.textContent="Error: "+result.error.message;
+  return;
+ }
+
+ if(!result.data||!result.data.length){
+  box.textContent="No payment records found.";
+  return;
+ }
+
  box.innerHTML="<table><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Account</th><th>Transaction</th><th>Status</th><th>Date</th></tr>"+
- data.map(p=>`<tr><td>${safe(p.customer_id)}</td><td>${money(p.amount)}</td><td>${safe(p.payment_method)}</td><td>${safe(p.account_number)}</td><td>${safe(p.transaction_id||"—")}</td><td>${safe(p.status)}</td><td>${safe(p.created_at)}</td></tr>`).join("")+"</table>";
+ result.data.map(p=>`<tr><td>${safe(p.customer_id)}</td><td>${money(p.amount)}</td><td>${safe(p.payment_method)}</td><td>${safe(p.account_number)}</td><td>${safe(p.transaction_id||"—")}</td><td>${safe(p.status)}</td><td>${safe(p.created_at)}</td></tr>`).join("")+"</table>";
 }
+
 
 async function addProduct(){
  const name=el("productName").value.trim();
