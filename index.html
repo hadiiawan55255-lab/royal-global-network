@@ -1,57 +1,88 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RGN Login</title>
+<title>RGN Login & Registration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#071426;color:white;font-family:Arial;text-align:center;padding:25px}
-.card{background:#10233c;padding:25px;border:1px solid #d6ad51;border-radius:15px;max-width:380px;margin:40px auto}
-h1{color:#e5bd60}
-input,button{width:100%;padding:13px;margin:9px 0;border-radius:7px;box-sizing:border-box}
-input{border:1px solid #d6ad51}
-button{background:#d6ad51;border:0;font-weight:bold}
-#message{color:#e5bd60;overflow-wrap:anywhere}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#071426;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:18px}
+.card{width:min(100%,430px);background:linear-gradient(145deg,#142e4c,#091a2e);border:1px solid #d6ad51;border-radius:18px;padding:26px;box-shadow:0 0 22px #d6ad5140}
+h1{text-align:center;color:#e8c46c;margin:0 0 8px}p{text-align:center;color:#c5d0df;margin:0 0 22px}
+input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #52677e;background:#071426;color:#fff;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#c99b3d,#f3d889);color:#101a28;font-size:16px;font-weight:bold}
+.switch{background:transparent;color:#f3d889;border:1px solid #d6ad51;margin-top:10px}
+#msg{min-height:24px;text-align:center;margin-top:14px;color:#f3d889;font-size:14px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <div class="card">
-<h1>👑 RGN</h1>
-<h2>Royal Global Network</h2>
-<p>Connect • Grow • Earn</p>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p id="message">Please login to continue.</p>
+  <h1>ROYAL GLOBAL NETWORK</h1>
+  <p id="subtitle">Customer Login</p>
+  <form id="loginForm">
+    <input id="loginEmail" type="email" placeholder="Email address" required>
+    <input id="loginPassword" type="password" placeholder="Password" required>
+    <button type="submit">LOGIN</button>
+    <button class="switch" type="button" id="showSignup">Create New Customer Account</button>
+  </form>
+  <form id="signupForm" class="hidden">
+    <input id="fullName" type="text" placeholder="Full name" required>
+    <input id="phone" type="tel" placeholder="Phone number">
+    <input id="referral" type="text" placeholder="Referral code (optional)">
+    <input id="signupEmail" type="email" placeholder="Email address" required>
+    <input id="signupPassword" type="password" placeholder="Create password (minimum 6 characters)" minlength="6" required>
+    <button type="submit">REGISTER</button>
+    <button class="switch" type="button" id="showLogin">Back to Login</button>
+  </form>
+  <div id="msg" role="status"></div>
 </div>
 <script>
-const db=window.supabase.createClient(
-"https://raahpaddjaordalhlmkr.supabase.co",
-"sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ"
-);
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
- if(!email||!password){msg.textContent="Enter email and password.";return}
- msg.textContent="Logging in...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return}
- const {data:p,error:e}=await db.from("rgn_profiles")
- .select("role,approval_status")
- .eq("id",data.user.id).maybeSingle();
- if(e){msg.textContent="Profile error: "+e.message;return}
- if(!p){msg.textContent="Profile not found. Contact Admin.";return}
- if(p.role==="admin"){
-  location.href="admin.html";
- }else if(p.approval_status==="approved"){
-  location.href="customer.html";
- }else{
-  msg.textContent="Your account is waiting for Admin approval.";
- }
+const SUPABASE_URL = "https://raahpaddjaordalhlmkr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+function message(t){$("msg").textContent=t}
+function signupMode(on){
+  $("loginForm").classList.toggle("hidden",on);
+  $("signupForm").classList.toggle("hidden",!on);
+  $("subtitle").textContent=on?"Create Customer Account":"Customer Login";
+  message("");
 }
+$("showSignup").onclick=()=>signupMode(true);
+$("showLogin").onclick=()=>signupMode(false);
+
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault(); message("Creating your account...");
+  const full_name=$("fullName").value.trim();
+  const email=$("signupEmail").value.trim();
+  const password=$("signupPassword").value;
+  const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name,name:full_name,phone:$("phone").value.trim(),referral_code:$("referral").value.trim()}}
+  });
+  if(error){message(error.message);return}
+  message(data.session
+    ? "Registration successful. Your account is pending admin approval."
+    : "Registration submitted. Check your email to confirm your account, then wait for admin approval.");
+  $("signupForm").reset();
+});
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault(); message("Signing in...");
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("loginEmail").value.trim(),password:$("loginPassword").value
+  });
+  if(error){message(error.message);return}
+  const {data:profile,error:profileError}=await db.from("rgn_profiles")
+    .select("role,approval_status").eq("id",data.user.id).single();
+  if(profileError){message("Profile not found. Please contact admin.");return}
+  if(profile.role==="admin"){location.href="admin.html";return}
+  if(profile.role==="customer" && profile.approval_status==="approved"){
+    location.href="customer-new.html";return
+  }
+  message("Your account is waiting for admin approval.");
+});
 </script>
 </body>
 </html>
