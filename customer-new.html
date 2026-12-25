@@ -57,7 +57,7 @@ input,select{width:100%;padding:13px;margin:7px 0 13px;background:#06152b;color:
 <main>
 <div id="message">Checking account...</div>
 <div id="dashboard" hidden>
- <div class="welcome"><h2>👑 Welcome to RGN</h2><p id="customerEmail"></p><p id="customerStatus"></p><button class="action" onclick="refreshAll()">🔄 Refresh Dashboard</button></div>
+ <div class="welcome"><h2>👑 Welcome to <span id="customerName">Customer</span></h2><p id="customerEmail"></p><p id="customerStatus"></p><button class="action" onclick="refreshAll()">🔄 Refresh Dashboard</button></div>
  <div class="grid">
   <div class="stat">Total Income<strong id="totalIncome">Rs. 0</strong></div><div class="stat">Referral Income<strong id="refIncome">Rs. 0</strong></div>
   <div class="stat">Team Income<strong id="teamIncome">Rs. 0</strong></div><div class="stat">Other Income<strong id="otherIncome">Rs. 0</strong></div>
@@ -189,7 +189,7 @@ async function start(){
  if(e){message("Profile error: "+e.message);return}if(!p){message("Customer profile not found.");return}profile=p;
  if(profile.role==="admin"){message("Please use Admin Dashboard.");return}
  if(profile.approval_status!=="approved"){message("Your account is waiting for Admin approval.");return}
- document.getElementById("customerName").textContent=profile.name||user.email.split("@")[0];
+ document.getElementById("customerName").textContent=profile.full_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email.split("@")[0];
  document.getElementById("customerEmail").textContent=user.email;document.getElementById("customerStatus").textContent="Account: "+profile.approval_status;
  document.getElementById("dashboard").hidden=false;document.getElementById("bottomNav").hidden=false;
  renderProfile();setupReferral();await loadAll();message("Customer dashboard loaded.");
