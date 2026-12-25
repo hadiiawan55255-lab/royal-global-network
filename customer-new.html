@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGN Customer Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#e8bd51;--navy:#06152b;--blue:#102b50}
+body{margin:0;padding-bottom:94px;color:#fff;font-family:Arial,sans-serif;background:linear-gradient(145deg,rgba(3,12,30,.88),rgba(4,19,43,.94)),url("./rgn-bg.jpg") center/cover fixed}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#06152bf2;border-bottom:2px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px;box-shadow:0 0 13px #d6ad51}
+.brand h1{font-size:17px;color:var(--gold);margin:0}.brand small{font-size:10px;color:#dbeafe}
+.menu-wrap{position:relative}.dots{width:46px;height:46px;border:1px solid var(--gold);border-radius:12px;background:#102b50;color:var(--gold);font-size:28px;padding:0}
+.dropdown{display:none;position:absolute;right:0;top:52px;width:255px;max-height:75vh;overflow:auto;background:#071a34;border:2px solid var(--gold);border-radius:14px;padding:8px;box-shadow:0 0 22px #d6ad51}
+.dropdown.show{display:block}.dropdown button{width:100%;text-align:left;margin:3px 0;padding:13px;background:#102b50;color:white;border:1px solid #24518a;border-radius:9px;font-size:15px}.dropdown button span{margin-right:10px;font-size:19px}
+main{max-width:850px;margin:auto;padding:14px}#message{padding:8px;color:var(--gold);font-size:13px;text-align:center}
+.panel,.welcome,.stat{background:linear-gradient(145deg,#102c50,#06152b);border:1px solid #bd963e;border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 0 12px #0008}
+.welcome{text-align:center;border:2px solid var(--gold)}.welcome h2,h2,h3{color:var(--gold)}.welcome p{color:#dbeafe;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{margin:0;color:#dbeafe;font-size:12px}.stat strong{display:block;color:var(--gold);font-size:20px;margin-top:8px}
+.section{display:none}.section.active{display:block}
+.menu-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.menu-list button{min-height:68px;text-align:left;background:linear-gradient(110deg,#102b50,#06152b);color:white;border:1px solid #2871bd;border-radius:11px;font-size:15px;padding:12px;box-shadow:0 0 7px #1268b8}.menu-list button span{font-size:22px;margin-right:7px}
+button{cursor:pointer;font-weight:bold}.action{background:linear-gradient(135deg,#f5d36d,#bd8b23);color:#071426;border:0;border-radius:9px;padding:13px 15px}
+input,select{width:100%;padding:13px;margin:7px 0 13px;background:#06152b;color:white;border:1px solid #bd963e;border-radius:9px;font-size:14px}label{font-size:13px;color:var(--gold)}
+.item{padding:12px 0;border-bottom:1px solid #34506d;overflow-wrap:anywhere}.item:last-child{border-bottom:0}.muted{font-size:12px;color:#cbd5e1;line-height:1.5}.actions{display:flex;gap:8px}.actions button{flex:1}
+.item img{max-width:120px;max-height:120px;border-radius:8px;display:block;margin-bottom:8px}
+.bottom-nav{position:fixed;z-index:15;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#06152bf7;border-top:2px solid var(--gold);padding:8px 2px calc(8px + env(safe-area-inset-bottom));box-shadow:0 0 15px #d6ad51}
+.bottom-nav button{background:transparent;color:#e5e7eb;border:0;padding:7px 1px;font-size:11px;border-radius:9px}.bottom-nav button span{display:block;font-size:23px;margin-bottom:4px}.bottom-nav button.active{background:linear-gradient(135deg,#f5d36d,#bd8b23);color:#071426}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.menu-list{grid-template-columns:repeat(3,1fr)}main{padding:22px}.bottom-nav{max-width:680px;left:50%;transform:translateX(-50%);border-radius:15px 15px 0 0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">👑</div><div><h1>ROYAL GLOBAL NETWORK</h1><small>CUSTOMER DASHBOARD</small></div></div>
+ <div class="menu-wrap"><button class="dots" aria-label="Open menu" onclick="toggleMenu()">⋮</button>
+  <div class="dropdown" id="dropdown">
+   <button onclick="openTab('home')"><span>🏠</span>Dashboard</button>
+   <button onclick="openTab('profile')"><span>👤</span>My Profile</button>
+   <button onclick="openTab('referral')"><span>🔗</span>Referral Link</button>
+   <button onclick="openTab('team')"><span>👥</span>My Team</button>
+   <button onclick="openTab('products')"><span>📦</span>Products</button>
+   <button onclick="openTab('orders')"><span>🛒</span>Orders</button>
+   <button onclick="openTab('income')"><span>💰</span>Income</button>
+   <button onclick="openTab('receivedPayments')"><span>💳</span>Received Payments</button>
+   <button onclick="openTab('payment')"><span>💵</span>Add Funds / Payment Request</button>
+   <button onclick="openTab('paymentHistory')"><span>📜</span>Payment History</button>
+   <button onclick="openTab('withdraw')"><span>🏧</span>Withdrawals</button>
+   <button onclick="openTab('wallet')"><span>👛</span>Wallet</button>
+   <button onclick="openTab('notifications')"><span>🔔</span>Notifications</button>
+   <button onclick="openTab('settings')"><span>⚙️</span>Settings</button>
+   <button onclick="refreshAll()"><span>🔄</span>Refresh</button>
+   <button onclick="logout()"><span>🚪</span>Logout</button>
+  </div>
+ </div>
+</header>
+<main>
+<div id="message">Checking account...</div>
+<div id="dashboard" hidden>
+ <div class="welcome"><h2>👑 Welcome to RGN</h2><p id="customerEmail"></p><p id="customerStatus"></p><button class="action" onclick="refreshAll()">🔄 Refresh Dashboard</button></div>
+ <div class="grid">
+  <div class="stat">Total Income<strong id="totalIncome">Rs. 0</strong></div><div class="stat">Referral Income<strong id="refIncome">Rs. 0</strong></div>
+  <div class="stat">Team Income<strong id="teamIncome">Rs. 0</strong></div><div class="stat">Other Income<strong id="otherIncome">Rs. 0</strong></div>
+  <div class="stat">Wallet Balance<strong id="walletBalance">Rs. 0</strong></div><div class="stat">Pending Withdrawals<strong id="pendingWithdrawals">0</strong></div>
+  <div class="stat">Team Members<strong id="teamCount">0</strong></div><div class="stat">My Orders<strong id="orderCount">0</strong></div>
+ </div>
+ <section id="home" class="panel section active"><h3>✨ Customer Dashboard</h3><p class="muted">Choose an option below or open the three-dot menu.</p>
+  <div class="menu-list">
+   <button onclick="openTab('profile')"><span>👤</span>My Profile</button><button onclick="openTab('referral')"><span>🔗</span>Referral Link</button>
+   <button onclick="openTab('team')"><span>👥</span>My Team</button><button onclick="openTab('products')"><span>📦</span>Products</button>
+   <button onclick="openTab('orders')"><span>🛒</span>Orders</button><button onclick="openTab('income')"><span>💰</span>Income</button>
+   <button onclick="openTab('wallet')"><span>👛</span>Wallet</button><button onclick="openTab('payment')"><span>💵</span>Add Funds</button>
+   <button onclick="openTab('withdraw')"><span>🏧</span>Withdraw</button><button onclick="openTab('notifications')"><span>🔔</span>Alerts</button>
+  </div>
+ </section>
+ <section id="profile" class="panel section"><h3>👤 My Profile</h3><div id="profileDetails"></div></section>
+ <section id="referral" class="panel section"><h3>🔗 My Referral Link</h3><input id="referralLink" readonly><div class="actions"><button class="action" onclick="copyReferral()">Copy Link</button><button class="action" onclick="shareReferral()">Share Link</button></div><p id="referralCodeText" class="muted"></p></section>
+ <section id="team" class="panel section"><h3>👥 My Team</h3><div id="teamList"></div></section>
+ <section id="products" class="panel section"><h3>📦 Products</h3><div id="productList"></div></section>
+ <section id="orders" class="panel section"><h3>🛒 My Orders</h3><div id="orderList"></div></section>
+ <section id="income" class="panel section"><h3>💰 Income Details</h3><div id="incomeList"></div></section>
+ <section id="receivedPayments" class="panel section"><h3>💳 Received Payments</h3><div id="receivedPaymentList"></div></section>
+ <section id="wallet" class="panel section"><h3>👛 My Wallet</h3><div id="walletDetails"></div><h3>Wallet Transactions</h3><div id="transactionList"></div></section>
+ <section id="payment" class="panel section"><h3>💵 Add Funds / Payment Request</h3><p class="muted">After paying, submit details for Admin verification. This form records a request; it does not transfer money.</p>
+  <label>Amount (Rs.)</label><input id="paymentAmount" type="number" min="1" placeholder="Enter amount">
+  <label>Payment Method</label><select id="paymentMethod"><option value="">Select Method</option><option>JazzCash</option><option>Easypaisa</option></select>
+  <label>Transaction ID</label><input id="paymentTransactionId" placeholder="Transaction ID"><label>Payment Proof URL (Optional)</label><input id="paymentProofUrl" placeholder="Image URL">
+  <button class="action" onclick="submitPaymentRequest()">Submit Payment Request</button><p id="paymentMessage" class="muted"></p>
+ </section>
+ <section id="paymentHistory" class="panel section"><h3>📜 Payment History</h3><div id="paymentRequestList"></div></section>
+ <section id="withdraw" class="panel section"><h3>🏧 Withdrawal Request</h3><label>Amount</label><input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+  <label>Payment Method</label><select id="withdrawMethod"><option value="">Select Method</option><option>JazzCash</option><option>Easypaisa</option></select>
+  <label>Account Number</label><input id="withdrawAccount" placeholder="Account number"><button class="action" onclick="requestWithdrawal()">Submit Withdrawal Request</button><p id="withdrawMessage" class="muted"></p><h3>Withdrawal History</h3><div id="withdrawalList"></div>
+ </section>
+ <section id="notifications" class="panel section"><h3>🔔 Notifications & Alerts</h3><div id="notificationList"></div></section>
+ <section id="settings" class="panel section"><h3>⚙️ Settings</h3><p class="muted">Account and dashboard options.</p><button class="action" onclick="openTab('profile')">View Profile</button> <button class="action" onclick="refreshAll()">Refresh Data</button> <button class="action" onclick="logout()">Logout</button></section>
+</div>
+</main>
+<nav class="bottom-nav" id="bottomNav" hidden>
+ <button class="active" onclick="openTab('home',this)"><span>🏠</span>Home</button>
+ <button onclick="openTab('team',this)"><span>👥</span>Team</button>
+ <button onclick="openTab('products',this)"><span>📦</span>Products</button>
+ <button onclick="openTab('orders',this)"><span>🛒</span>Orders</button>
+ <button onclick="openTab('wallet',this)"><span>👛</span>Wallet</button>
+ <button onclick="openTab('notifications',this)"><span>🔔</span>Alerts</button>
+</nav>
+<script>
+const db=window.supabase.createClient("https://raahpaddjaordalhlmkr.supabase.co","sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ");
+let user=null,profile=null,records={};
+function message(t){document.getElementById("message").textContent=t}
+function toggleMenu(){document.getElementById("dropdown").classList.toggle("show")}
+document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))document.getElementById("dropdown").classList.remove("show")});
+function openTab(id,btn){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ const s=document.getElementById(id);if(s)s.classList.add("active");
+ document.querySelectorAll(".bottom-nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ document.getElementById("dropdown").classList.remove("show");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function money(v){return "Rs. "+Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+function amountOf(r){return Number(r.amount??r.commission_amount??r.earning??r.credit??0)||0}
+function addRows(target,items,fields){
+ const el=document.getElementById(target);el.replaceChildren();
+ if(!items||!items.length){el.textContent="No records found.";return}
+ items.forEach(item=>{const d=document.createElement("div");d.className="item";
+  fields.forEach(f=>{if(item[f]!==undefined&&item[f]!==null){const line=document.createElement("div");line.textContent=f.replaceAll("_"," ")+": "+String(item[f]);d.appendChild(line)}});
+  if(!d.childNodes.length)d.textContent="Record available";el.appendChild(d)});
+}
+async function getRows(table,column){
+ let q=db.from(table).select("*").limit(200);if(column)q=q.eq(column,user.id);
+ const {data,error}=await q;if(error){console.warn(table,error.message);return []}return data||[];
+}
+async function loadAll(){
+ const tables=[["commissions","rgn_commissions","customer_id"],["wallets","rgn_wallets","customer_id"],["transactions","rgn_wallet_transactions","customer_id"],["withdrawals","rgn_withdrawals","customer_id"],["orders","rgn_orders","customer_id"],["team","rgn_team","sponsor_id"],["notifications","rgn_notifications","customer_id"],["paymentRequests","rgn_payment_requests","customer_id"],["sentPayments","rgn_customer_payments","customer_id"],["products","rgn_products",null]];
+ for(const [key,table,column] of tables)records[key]=await getRows(table,column);renderAll();
+}
+function renderAll(){
+ const c=records.commissions||[],total=c.reduce((s,r)=>s+amountOf(r),0);
+ const ref=c.filter(r=>/referral|direct/i.test(String(r.commission_type||r.type||r.description||""))).reduce((s,r)=>s+amountOf(r),0);
+ const team=c.filter(r=>/team|level|generation|indirect/i.test(String(r.commission_type||r.type||r.description||""))).reduce((s,r)=>s+amountOf(r),0);
+ document.getElementById("totalIncome").textContent=money(total);document.getElementById("refIncome").textContent=money(ref);document.getElementById("teamIncome").textContent=money(team);document.getElementById("otherIncome").textContent=money(total-ref-team);
+ const w=records.wallets||[];document.getElementById("walletBalance").textContent=money(w.reduce((s,r)=>s+Number(r.balance||r.available_balance||0),0));
+ const wd=records.withdrawals||[];document.getElementById("pendingWithdrawals").textContent=wd.filter(r=>String(r.status||"").toLowerCase()==="pending").length;
+ document.getElementById("teamCount").textContent=(records.team||[]).length;document.getElementById("orderCount").textContent=(records.orders||[]).length;
+ addRows("teamList",records.team,["member_id","level","created_at"]);addRows("orderList",records.orders,["id","status","amount","total","created_at"]);
+ addRows("incomeList",c,["commission_type","type","description","amount","commission_amount","created_at"]);addRows("walletDetails",w,["balance","available_balance","updated_at"]);
+ addRows("transactionList",records.transactions,["amount","transaction_type","description","created_at"]);addRows("withdrawalList",wd,["amount","status","payment_method","created_at"]);
+ addRows("notificationList",records.notifications,["title","message","created_at"]);addRows("paymentRequestList",records.paymentRequests,["amount","payment_method","transaction_id","status","admin_note","created_at"]);
+ addRows("receivedPaymentList",records.sentPayments,["amount","payment_method","account_number","transaction_id","status","description","created_at"]);renderProducts(records.products||[]);
+}
+function renderProducts(items){
+ const el=document.getElementById("productList");el.replaceChildren();if(!items.length){el.textContent="No products available.";return}
+ items.forEach(p=>{const d=document.createElement("div");d.className="item";const url=p.image_url||p.image||p.photo_url;
+  if(url){const img=document.createElement("img");img.src=url;img.alt=p.name||"Product";img.onerror=()=>img.remove();d.appendChild(img)}
+  const n=document.createElement("strong");n.textContent=p.name||p.title||"Product";d.appendChild(n);
+  const price=document.createElement("p");price.textContent="Price: "+money(p.price||p.amount);d.appendChild(price);el.appendChild(d)});
+}
+function renderProfile(){
+ const el=document.getElementById("profileDetails");el.replaceChildren();
+ [["Email",user.email],["Name",profile.name],["Phone",profile.phone],["Referral Code",profile.referral_code],["Role",profile.role],["Approval Status",profile.approval_status]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");el.appendChild(p)});
+}
+function setupReferral(){
+ const code=profile.referral_code||"",link=new URL("index.html",location.href);if(code)link.searchParams.set("ref",code);
+ document.getElementById("referralLink").value=link.href;document.getElementById("referralCodeText").textContent=code?"Your referral code: "+code:"No referral code is saved in your profile yet.";
+}
+async function copyReferral(){const f=document.getElementById("referralLink");try{await navigator.clipboard.writeText(f.value);message("Referral link copied.")}catch(e){f.select();message("Select and copy the link.")}}
+async function shareReferral(){const url=document.getElementById("referralLink").value;if(navigator.share){try{await navigator.share({title:"Join RGN",url})}catch(e){}}else copyReferral()}
+async function submitPaymentRequest(){
+ const amount=Number(document.getElementById("paymentAmount").value),method=document.getElementById("paymentMethod").value,transactionId=document.getElementById("paymentTransactionId").value.trim(),proofUrl=document.getElementById("paymentProofUrl").value.trim(),out=document.getElementById("paymentMessage");
+ if(!amount||amount<=0||!method||!transactionId){out.textContent="Enter amount, method and transaction ID.";return}
+ out.textContent="Submitting request...";
+ const {error}=await db.from("rgn_payment_requests").insert({customer_id:user.id,amount,payment_method:method,transaction_id:transactionId,proof_url:proofUrl||null,status:"pending"});
+ if(error){out.textContent="Request not saved: "+error.message;return}
+ out.textContent="Request submitted. Waiting for Admin verification.";await loadAll();
+}
+async function requestWithdrawal(){
+ const amount=Number(document.getElementById("withdrawAmount").value),method=document.getElementById("withdrawMethod").value,account=document.getElementById("withdrawAccount").value.trim(),out=document.getElementById("withdrawMessage");
+ if(!amount||amount<=0||!method||!account){out.textContent="Enter amount, method and account number.";return}
+ const {error}=await db.from("rgn_withdrawals").insert({customer_id:user.id,amount,status:"pending",payment_method:method,account_number:account});
+ if(error){out.textContent="Request not saved: "+error.message;return}
+ out.textContent="Withdrawal request submitted for Admin review.";await loadAll();
+}
+async function refreshAll(){message("Refreshing dashboard...");await loadAll();message("Dashboard refreshed.")}
+async function start(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){message("Please login through the main RGN website first.");return}
+ user=data.session.user;
+ const {data:p,error:e}=await db.from("rgn_profiles").select("*").eq("id",user.id).maybeSingle();
+ if(e){message("Profile error: "+e.message);return}if(!p){message("Customer profile not found.");return}profile=p;
+ if(profile.role==="admin"){message("Please use Admin Dashboard.");return}
+ if(profile.approval_status!=="approved"){message("Your account is waiting for Admin approval.");return}
+ document.getElementById("customerEmail").textContent=user.email;document.getElementById("customerStatus").textContent="Account: "+profile.approval_status;
+ document.getElementById("dashboard").hidden=false;document.getElementById("bottomNav").hidden=false;
+ renderProfile();setupReferral();await loadAll();message("Customer dashboard loaded.");
+}
+async function logout(){await db.auth.signOut();location.href="index.html"}
+start();
+</script>
+</body>
+</html>
