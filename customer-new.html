@@ -84,6 +84,10 @@ input,select{width:100%;padding:13px;margin:7px 0 13px;background:#06152b;color:
  <section id="profile" class="panel section"><h3>👤 My Profile</h3><div id="profileDetails"></div></section>
  <section id="referral" class="panel section"><h3>🔗 My Referral Link</h3><input id="referralLink" readonly><div class="actions"><button class="action" onclick="copyReferral()">Copy Link</button><button class="action" onclick="shareReferral()">Share Link</button></div><p id="referralCodeText" class="muted"></p></section>
  <section id="team" class="panel section"><h3>👥 My Team</h3><div id="teamList"></div></section>
+ <section id="ranks" class="panel section">
+<h3>👑 RGN 10 Levels Rank Plan</h3>
+<div id="rankList">Loading Ranks...</div>
+ </section>
  <section id="products" class="panel section"><h3>📦 Products</h3><div id="productList"></div></section>
  <section id="orders" class="panel section"><h3>🛒 My Orders</h3><div id="orderList"></div></section>
  <section id="income" class="panel section"><h3>💰 Income Details</h3><div id="incomeList"></div></section>
@@ -140,6 +144,18 @@ async function getRows(table,column){
  const {data,error}=await q;if(error){console.warn(table,error.message);return []}return data||[];
 }
 async function loadAll(){
+ const {data:rankData,error:rankError}=await db.from("rgn_rank_plan").select("*").order("level");
+const rankBox=document.getElementById("rankList");
+if(rankBox){
+ rankBox.replaceChildren();
+ if(error) rankBox.textContent="Unable to load ranks.";
+ else (rankData||[]).forEach(r=>{
+  const d=document.createElement("div");
+  d.className="item";
+  d.innerHTML="<b>Level "+r.level+": "+r.rank_name+"</b><div>Sales Target: "+money(r.sales_target)+"</div><div>Reward: "+money(r.reward)+"</div>";
+  rankBox.appendChild(d);
+ });
+}
  const tables=[["commissions","rgn_commissions","customer_id"],["wallets","rgn_wallets","customer_id"],["transactions","rgn_wallet_transactions","customer_id"],["withdrawals","rgn_withdrawals","customer_id"],["orders","rgn_orders","customer_id"],["team","rgn_team","sponsor_id"],["notifications","rgn_notifications","customer_id"],["paymentRequests","rgn_payment_requests","customer_id"],["sentPayments","rgn_customer_payments","customer_id"],["products","rgn_products",null]];
  for(const [key,table,column] of tables)records[key]=await getRows(table,column);renderAll();
 }
