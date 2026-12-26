@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGN - Login & Register</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#031020,#102c4c,#071426);
+ color:white;font-family:Arial,sans-serif
+}
+.card{
+ width:100%;max-width:430px;padding:28px;
+ border:1px solid #d8b45e;border-radius:18px;
+ background:linear-gradient(145deg,#142e4c,#08182b);
+ box-shadow:0 0 25px #d8b45e55
+}
+.logo{text-align:center;color:#f0cf7b;font-size:27px;font-weight:bold}
+.tag{text-align:center;color:#ddd;margin:8px 0 25px}
+h2{text-align:center;color:#f0cf7b}
+input{
+ width:100%;padding:14px;margin:8px 0;
+ border-radius:8px;border:1px solid #718096;
+ background:#071426;color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:8px;
+ background:linear-gradient(90deg,#bd913b,#f4d98c);
+ color:#101b2a;font-size:16px;font-weight:bold
+}
+.switch{background:transparent;color:#f4d98c;border:1px solid #d8b45e}
+.hidden{display:none}
+#msg{text-align:center;color:#f4d98c;margin-top:15px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="logo">👑 RGN</div>
+ <div class="tag">ROYAL GLOBAL NETWORK<br>Together for a Better Future</div>
+
+ <form id="loginForm">
+  <h2>Customer Login</h2>
+  <input id="loginEmail" type="email" placeholder="Email Address" required>
+  <input id="loginPassword" type="password" placeholder="Password" required>
+  <button type="submit">LOGIN</button>
+  <button type="button" class="switch" id="showSignup">JOIN RGN / REGISTER</button>
+ </form>
+
+ <form id="signupForm" class="hidden">
+  <h2>Create Account</h2>
+  <input id="fullName" type="text" placeholder="Full Name" required>
+  <input id="phone" type="tel" placeholder="Phone Number">
+  <input id="referral" type="text" placeholder="Referral Code (Optional)">
+  <input id="signupEmail" type="email" placeholder="Email Address" required>
+  <input id="signupPassword" type="password" placeholder="Password (Minimum 6 Characters)" minlength="6" required>
+  <button type="submit">REGISTER NOW</button>
+  <button type="button" class="switch" id="showLogin">BACK TO LOGIN</button>
+ </form>
+ <div id="msg"></div>
+</div>
+
+<script>
+const SUPABASE_URL="https://raahpaddjaordalhlmkr.supabase.co";
+const SUPABASE_KEY="sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzj";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function message(t){$("msg").textContent=t}
+
+function signupMode(on){
+ $("loginForm").classList.toggle("hidden",on);
+ $("signupForm").classList.toggle("hidden",!on);
+ message("");
+}
+
+const referralFromLink=new URLSearchParams(location.search).get("ref");
+if(referralFromLink){
+ $("referral").value=referralFromLink.trim();
+ signupMode(true);
+}
+
+$("showSignup").onclick=()=>signupMode(true);
+$("showLogin").onclick=()=>signupMode(false);
+
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ message("Creating account...");
+ const full_name=$("fullName").value.trim();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{
+   full_name,
+   name:full_name,
+   phone:$("phone").value.trim(),
+   referral_code:$("referral").value.trim()
+  }}
+ });
+
+ if(error){message(error.message);return}
+ $("signupForm").reset();
+ message(data.session
+  ?"Registration successful. Wait for Admin approval."
+  :"Registration submitted. Check your email for confirmation, then wait for Admin approval.");
+});
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ message("Checking account...");
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("loginEmail").value.trim(),
+  password:$("loginPassword").value
+ });
+ if(error){message(error.message);return}
+
+ const {data:p,error:pe}=await db.from("rgn_profiles")
+  .select("role,approval_status")
+  .eq("id",data.user.id).maybeSingle();
+
+ if(pe||!p){
+  message("Profile not found. Please contact Admin.");
+  return;
+ }
+ if(p.role==="admin"){
+  location.href="admin.html";
+  return;
+ }
+ if(p.role==="customer"&&p.approval_status==="approved"){
+  location.href="customer-new.html";
+  return;
+ }
+ message("Your account is waiting for Admin approval.");
+});
+</script>
+</body>
+</html>
