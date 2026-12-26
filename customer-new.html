@@ -174,12 +174,104 @@ function renderAll(){
  addRows("receivedPaymentList",records.sentPayments,["amount","payment_method","account_number","transaction_id","status","description","created_at"]);renderProducts(records.products||[]);
 }
 function renderProducts(items){
- const el=document.getElementById("productList");el.replaceChildren();if(!items.length){el.textContent="No products available.";return}
- items.forEach(p=>{const d=document.createElement("div");d.className="item";const url=p.image_url||p.image||p.photo_url;
-  if(url){const img=document.createElement("img");img.src=url;img.alt=p.name||"Product";img.onerror=()=>img.remove();d.appendChild(img)}
-  const n=document.createElement("strong");n.textContent=p.name||p.title||"Product";d.appendChild(n);
-  const price=document.createElement("p");price.textContent="Price: "+money(p.price||p.amount);d.appendChild(price);el.appendChild(d)});
+ 
+function renderProducts(items){
+ const el=document.getElementById("productList");
+ el.replaceChildren();
+
+ if(!items.length){
+  el.textContent="No products available.";
+  return;
+ }
+
+ items.forEach(p=>{
+  const d=document.createElement("div");
+  d.className="item";
+
+  const url=p.image_url||p.image||p.photo_url;
+  if(url){
+   const img=document.createElement("img");
+   img.src=url;
+   img.alt=p.name||"Product";
+   img.onerror=()=>img.remove();
+   d.appendChild(img);
+  }
+
+  const n=document.createElement("strong");
+  n.textContent=p.name||p.title||"Product";
+  d.appendChild(n);
+
+  const price=Number(p.price||p.amount||0);
+  const priceText=document.createElement("p");
+  priceText.textContent="Price: "+money(price);
+  d.appendChild(priceText);
+
+  const btn=document.createElement("button");
+  btn.className="action";
+  btn.textContent="🛒 Order Now";
+  btn.onclick=()=>placeProductOrder(p);
+
+  d.appendChild(btn);
+  el.appendChild(d);
+ });
 }
+
+async function placeProductOrder(p){
+ const quantity=Number(prompt("Enter quantity:", "1"));
+ if(!Number.isInteger(quantity)||quantity<1){
+  alert("Please enter a valid quantity.");
+  return;
+ }
+
+ const phone=prompt("Enter your phone number:");
+ if(!phone||!phone.trim())return;
+
+ const address=prompt("Enter your complete delivery address:");
+ if(!address||!address.trim())return;
+
+ const method=prompt(
+  "Payment Method:\n1. Cash on Delivery\n2. JazzCash\n3. Easypaisa",
+  "Cash on Delivery"
+ );
+ if(!method)return;
+
+ const validMethods=["Cash on Delivery","JazzCash","Easypaisa"];
+ if(!validMethods.includes(method.trim())){
+  alert("Please enter Cash on Delivery, JazzCash, or Easypaisa.");
+  return;
+ }
+
+ const price=Number(p.price||p.amount||0);
+ if(!p.id||!Number.isFinite(price)||price<=0){
+  alert("Product information is incomplete.");
+  return;
+ }
+
+ const total_amount=price*quantity;
+
+ const {error}=await db.from("rgn_orders").insert({
+  customer_id:user.id,
+  product_id:p.id,
+  quantity:quantity,
+  total_amount:total_amount,
+  status:"pending",
+  payment_status:"pending",
+  approval_status:"pending",
+  customer_name:profile.full_name||"Customer",
+  phone:phone.trim(),
+  delivery_address:address.trim(),
+  payment_method:method.trim()
+ });
+
+ if(error){
+  alert("Order failed: "+error.message);
+  return;
+ }
+
+ alert("Your order has been submitted successfully!");
+ await loadAll();
+}
+
 function renderProfile(){
  const el=document.getElementById("profileDetails");el.replaceChildren();
  [["Email",user.email],["Name",profile.name],["Phone",profile.phone],["Referral Code",profile.referral_code],["Role",profile.role],["Approval Status",profile.approval_status]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");el.appendChild(p)});
