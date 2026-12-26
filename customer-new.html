@@ -148,7 +148,7 @@ async function loadAll(){
 const rankBox=document.getElementById("rankList");
 if(rankBox){
  rankBox.replaceChildren();
- if(error) rankBox.textContent="Unable to load ranks.";
+ if(rankError) rankBox.textContent="Unable to load ranks.";
  else (rankData||[]).forEach(r=>{
   const d=document.createElement("div");
   d.className="item";
