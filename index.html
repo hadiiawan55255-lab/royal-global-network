@@ -43,6 +43,12 @@ const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 function message(t){$("msg").textContent=t}
+  // Auto-fill referral code from invitation link
+const referralFromLink = new URLSearchParams(window.location.search).get("ref");
+if (referralFromLink) {
+  $("referral").value = referralFromLink.trim();
+  signupMode(true);
+}
 function signupMode(on){
   $("loginForm").classList.toggle("hidden",on);
   $("signupForm").classList.toggle("hidden",!on);
