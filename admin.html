@@ -759,6 +759,61 @@ async function editProduct(id,oldName,oldPrice){
  await loadProducts();
 }
 
+async function updateProductImage(event){
+ const file=event.target.files[0];
+ const id=event.target.dataset.productId;
+ const result=el("productMessage");
+
+ if(!file||!id)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select a valid image.");
+  event.target.value="";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert("Image must be less than 5 MB.");
+  event.target.value="";
+  return;
+ }
+
+ result.textContent="Uploading new image...";
+
+ const extension=(file.name.split(".").pop()||"jpg")
+  .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+ const filePath="products/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
+
+ const upload=await db.storage.from("rgn-products")
+  .upload(filePath,file,{upsert:false,contentType:file.type});
+
+ if(upload.error){
+  result.textContent="Upload error: "+upload.error.message;
+  event.target.value="";
+  return;
+ }
+
+ const image_url=db.storage.from("rgn-products")
+  .getPublicUrl(filePath).data.publicUrl;
+
+ const {error}=await db.from("rgn_products")
+  .update({image_url:image_url})
+  .eq("id",id);
+
+ if(error){
+  result.textContent="Save error: "+error.message;
+  event.target.value="";
+  return;
+ }
+
+ result.textContent="Product image updated successfully!";
+ event.target.value="";
+ event.target.dataset.productId="";
+ await loadProducts();
+ await refreshDashboard();
+}
+
 async function deleteProduct(id){
  if(!confirm("Are you sure you want to delete this product?"))return;
 
