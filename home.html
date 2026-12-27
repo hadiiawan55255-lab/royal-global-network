@@ -202,6 +202,41 @@ info.appendChild(orderBtn);
   list.appendChild(card);
  });
 }
+ async function loadRankPlan(){
+ const box=document.getElementById("rankPlanList");
+ box.textContent="Loading 10 Levels...";
+
+ const {data,error}=await db.from("rgn_rank_plan")
+  .select("level,rank_name,sales_target,reward")
+  .order("level");
+
+ if(error){
+  box.textContent="Levels temporarily unavailable.";
+  console.error(error);
+  return;
+ }
+
+ if(!data||data.length!==10){
+  box.textContent="10 Levels are not available.";
+  return;
+ }
+
+ box.innerHTML="";
+ data.forEach(function(r){
+  const card=document.createElement("div");
+  card.className="level";
+  card.innerHTML="<h3>Level "+Number(r.level)+"</h3>"+
+   "<strong></strong><p></p><p></p>";
+  card.querySelector("strong").textContent=r.rank_name;
+  card.querySelectorAll("p")[0].textContent=
+   "Sales Target: Rs. "+Number(r.sales_target).toLocaleString("en-PK");
+  card.querySelectorAll("p")[1].textContent=
+   "Reward: Rs. "+Number(r.reward).toLocaleString("en-PK");
+  box.appendChild(card);
+ });
+}
+
+loadRankPlan();
 loadProducts();
 </script>
 </body>
