@@ -145,8 +145,16 @@ th{color:var(--gold)}
 </section>
 
 <section id="customers" class="section hidden">
- <div class="sectionTitle"><h2>Customer Management</h2><button onclick="loadCustomers()">Refresh</button></div>
- <div id="customersData" class="tablewrap">Loading...</div>
+ <div class="sectionTitle">
+  <h2>Customer Management</h2>
+  <button onclick="loadCustomers()">Refresh Customers</button>
+ </div>
+
+ <div class="panel">
+  <h3>Customer Records</h3>
+  <p class="muted">Customer profile, unique ID, registration date and verification status.</p>
+  <div id="customersData" class="tablewrap">Loading customers...</div>
+ </div>
 </section>
 
 <section id="income" class="section hidden">
