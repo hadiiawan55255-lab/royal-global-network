@@ -195,13 +195,24 @@ th{color:var(--gold)}
 <section id="products" class="section hidden">
  <h2>Product Management</h2>
  <div class="panel">
-  <label>Product Name</label><input id="productName" placeholder="Product name">
-  <label>Price (Rs.)</label><input id="productPrice" type="number" min="0" step="0.01">
-  <label>Image URL</label><input id="productImage" type="url" placeholder="https://...">
+  <label>Product Name</label>
+  <input id="productName" placeholder="Product name">
+
+  <label>Price (Rs.)</label>
+  <input id="productPrice" type="number" min="0" step="0.01">
+
+  <label>Choose Product Picture</label>
+  <input id="productImageFile" type="file" accept="image/*" onchange="previewProductImage(event)">
+
+  <img id="productImagePreview" alt="Product Preview"
+   style="display:none;width:150px;height:150px;object-fit:cover;border-radius:12px;margin-top:12px;border:2px solid #d6ad51;">
+
   <button onclick="addProduct()">Add Product</button>
   <p id="productMessage" class="muted"></p>
  </div>
- <button onclick="loadProducts()">Refresh Products</button><div id="productsData" class="tablewrap"></div>
+
+ <button onclick="loadProducts()">Refresh Products</button>
+ <div id="productsData" class="tablewrap"></div>
 </section>
 
 <section id="orders" class="section hidden">
