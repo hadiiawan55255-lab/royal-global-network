@@ -257,7 +257,16 @@ th{color:var(--gold)}
  </div>
  <button onclick="loadTable('rgn_notifications','notificationsData')">Refresh Notifications</button><div id="notificationsData" class="tablewrap"></div>
 </section>
-
+<section id="levels" class="section hidden">
+ <h2>👑 Manage 10 Levels</h2>
+ <p class="muted">Edit level names, personal sales targets and rewards.</p>
+ <div id="levelsData" class="panel">
+  Loading 10 Levels...
+ </div>
+ <button onclick="loadLevels()">Refresh Levels</button>
+ <button onclick="saveLevels()">Save All Changes</button>
+ <p id="levelsMessage" class="status"></p>
+</section>
 <section id="settings" class="section hidden">
  <h2>Admin Settings</h2>
  <div class="panel">
