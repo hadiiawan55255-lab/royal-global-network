@@ -214,7 +214,10 @@ th{color:var(--gold)}
 </section>
 
 <section id="withdrawals" class="section hidden">
- <h2>Withdrawal Requests</h2><button onclick="loadTable('rgn_withdrawals','withdrawalsData')">Refresh Withdrawals</button><div id="withdrawalsData" class="tablewrap"></div>
+ <h2>Withdrawal Management</h2>
+ <p class="muted">Review, approve, reject and complete customer withdrawals.</p>
+ <button onclick="loadWithdrawals()">Refresh Withdrawals</button>
+ <div id="withdrawalsData" class="tablewrap"></div>
 </section>
 
 <section id="commissions" class="section hidden">
