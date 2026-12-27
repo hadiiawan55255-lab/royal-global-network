@@ -373,30 +373,101 @@ async function loadCustomers(){
  const box=el("customersData");
  box.textContent="Loading customers...";
 
- const result=await db.from("rgn_profiles").select("*").order("created_at",{ascending:false}).limit(200);
- if(result.error){box.textContent="Error: "+result.error.message;return}
+ const result=await db.from("rgn_profiles")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(200);
 
- const data=(result.data||[]).filter(function(p){return p.role!=="admin"});
- if(!data.length){box.textContent="No customers found.";return}
+ if(result.error){
+  box.textContent="Error: "+result.error.message;
+  return;
+ }
 
- box.innerHTML="<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>"+
+ const data=(result.data||[]).filter(function(p){
+  return p.role!=="admin";
+ });
+
+ if(!data.length){
+  box.textContent="No customers found.";
+  return;
+ }
+
+ box.innerHTML="<table><tr>"+
+ "<th>Photo</th><th>Customer Name</th><th>Unique Customer ID</th>"+
+ "<th>Registration Date</th><th>Phone</th><th>Email</th>"+
+ "<th>Verification Status</th><th>Action</th></tr>"+
  data.map(function(p){
-  const action=p.approval_status!=="approved"
-   ?'<button data-approve="'+safe(p.id)+'">Approve</button>'
-   :"Approved";
-  return "<tr><td>"+safe(p.full_name||p.name||"—")+"</td><td>"+safe(p.email||"—")+"</td><td>"+safe(p.role||"customer")+"</td><td>"+safe(p.approval_status||"pending")+"</td><td>"+action+"</td></tr>";
+  const photo=p.avatar_url
+   ?'<img src="'+safe(p.avatar_url)+'" style="width:45px;height:45px;object-fit:cover;border-radius:50%;">'
+   :"—";
+
+  const date=p.created_at
+   ?new Date(p.created_at).toLocaleDateString()
+   :"—";
+
+  let action="";
+  if(p.approval_status==="approved"){
+   action="Approved";
+  }else{
+   action='<button data-approve="'+safe(p.id)+'">Approve</button> '+
+    '<button data-reject="'+safe(p.id)+'">Reject</button>';
+  }
+
+  return "<tr>"+
+   "<td>"+photo+"</td>"+
+   "<td>"+safe(p.full_name||p.name||"—")+"</td>"+
+   "<td>"+safe(p.id)+"</td>"+
+   "<td>"+safe(date)+"</td>"+
+   "<td>"+safe(p.phone||p.phone_number||p.mobile||"—")+"</td>"+
+   "<td>"+safe(p.email||"—")+"</td>"+
+   "<td>"+safe(p.approval_status||"pending")+"</td>"+
+   "<td>"+action+"</td>"+
+   "</tr>";
  }).join("")+"</table>";
 
  box.querySelectorAll("[data-approve]").forEach(function(button){
-  button.addEventListener("click",function(){approveCustomer(button.getAttribute("data-approve"))});
+  button.addEventListener("click",function(){
+   approveCustomer(button.getAttribute("data-approve"));
+  });
+ });
+
+ box.querySelectorAll("[data-reject]").forEach(function(button){
+  button.addEventListener("click",function(){
+   rejectCustomer(button.getAttribute("data-reject"));
+  });
  });
 }
 
 async function approveCustomer(id){
  if(!confirm("Approve this customer?"))return;
- const result=await db.from("rgn_profiles").update({approval_status:"approved"}).eq("id",id);
- if(result.error){alert(result.error.message);return}
+
+ const result=await db.from("rgn_profiles")
+  .update({approval_status:"approved"})
+  .eq("id",id);
+
+ if(result.error){
+  alert(result.error.message);
+  return;
+ }
+
  alert("Customer approved.");
+ await loadCustomers();
+ await refreshDashboard();
+}
+
+async function rejectCustomer(id){
+ if(!confirm("Reject this customer account?"))return;
+
+ const result=await db.from("rgn_profiles")
+  .update({approval_status:"rejected"})
+  .eq("id",id);
+
+ if(result.error){
+  alert(result.error.message);
+  return;
+ }
+
+ alert("Customer rejected.");
  await loadCustomers();
  await refreshDashboard();
 }
