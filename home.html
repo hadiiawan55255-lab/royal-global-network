@@ -192,6 +192,22 @@ async function loadProducts(){
   price.textContent = product.price != null ? "Rs. " + Number(product.price).toLocaleString("en-PK") : "Price available soon";
 
   info.append(name, description, price);
+
+const orderBtn = document.createElement("a");
+orderBtn.className = "btn";
+orderBtn.textContent = "🛒 Order Now on WhatsApp";
+orderBtn.target = "_blank";
+orderBtn.rel = "noopener";
+
+const orderMessage =
+  "Assalam-o-Alaikum RGN! I want to order:\n" +
+  "Product: " + (product.name || "RGN Product") + "\n" +
+  "Price: Rs. " + (product.price ?? "Please confirm") + "\n" +
+  "Quantity: \nName: \nPhone: \nDelivery Address: \n" +
+  "Please share payment details.";
+
+orderBtn.href = "https://wa.me/923151956814?text=" + encodeURIComponent(orderMessage);
+info.appendChild(orderBtn);
   card.appendChild(info);
   list.appendChild(card);
  });
