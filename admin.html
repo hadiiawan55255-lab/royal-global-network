@@ -601,22 +601,89 @@ async function loadCustomerPayments(){
 }
 
 
+
+function previewProductImage(event){
+ const file=event.target.files[0];
+ const preview=el("productImagePreview");
+
+ if(!file){
+  preview.style.display="none";
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  event.target.value="";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert("Image size must be less than 5 MB.");
+  event.target.value="";
+  return;
+ }
+
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+}
+
 async function addProduct(){
  const name=el("productName").value.trim();
  const price=Number(el("productPrice").value);
- const image_url=el("productImage").value.trim()||null;
+ const file=el("productImageFile").files[0];
  const result=el("productMessage");
- if(!name||!Number.isFinite(price)||price<0){result.textContent="Enter product name and valid price.";return}
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  result.textContent="Enter product name and valid price.";
+  return;
+ }
+
+ if(!file){
+  result.textContent="Please select a product picture.";
+  return;
+ }
+
+ result.textContent="Uploading product picture...";
+
+ const extension=(file.name.split(".").pop()||"jpg")
+  .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+ const filePath="products/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
+
+ const upload=await db.storage
+  .from("rgn-products")
+  .upload(filePath,file,{upsert:false,contentType:file.type});
+
+ if(upload.error){
+  result.textContent="Image upload error: "+upload.error.message;
+  return;
+ }
+
+ const image_url=db.storage
+  .from("rgn-products")
+  .getPublicUrl(filePath).data.publicUrl;
+
  result.textContent="Saving product...";
- const {error}=await db.from("rgn_products").insert({name,price,image_url});
- if(error){result.textContent="Error: "+error.message;return}
- result.textContent="Product added successfully.";
+
+ const {error}=await db.from("rgn_products")
+  .insert({name:name,price:price,image_url:image_url});
+
+ if(error){
+  result.textContent="Product save error: "+error.message;
+  return;
+ }
+
+ result.textContent="Product added successfully!";
+
  el("productName").value="";
  el("productPrice").value="";
- el("productImage").value="";
- loadProducts();
- refreshDashboard();
+ el("productImageFile").value="";
+ el("productImagePreview").style.display="none";
+
+ await loadProducts();
+ await refreshDashboard();
 }
+
 
 async function loadProducts(){
  const box=el("productsData");
