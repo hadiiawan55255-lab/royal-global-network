@@ -328,7 +328,6 @@ function showSection(id,btn){
  if(id==="products")loadProducts();
  if(id==="levels")loadLevels();
 }
-if(id==="levels")loadLevels();
 async function logout(){
  if(db)await db.auth.signOut();
  location.href="index.html";
