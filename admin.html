@@ -726,8 +726,8 @@ async function loadProducts(){
  <td>${money(p.price)}</td>
  <td>${p.image_url?`<a href="${safe(p.image_url)}" target="_blank">View image</a>`:"—"}</td>
  <td>
- <button onclick="editProduct('${safe(p.id)}','${safe(p.name)}','${safe(p.price)}')">Edit</button>
- <button onclick="deleteProduct('${safe(p.id)}')">Delete</button>
+ <button onclick="editProduct('${safe(p.id)}','${safe(p.name)}','${safe(p.price)}')">Edit Name/Price</button>
+<button onclick="document.getElementById('editProductImageFile').dataset.productId='${safe(p.id)}';document.getElementById('editProductImageFile').click()">Change Image</button>
  </td>
  </tr>`).join("")+"</table>";
 }
