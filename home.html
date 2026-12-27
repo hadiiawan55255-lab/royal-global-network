@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Global Network | Together for a Better Future</title>
+<meta name="description" content="Welcome to Royal Global Network. Explore our products, leadership plan and opportunities.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{--gold:#e9bd55;--gold2:#fff0b0;--navy:#071426;--panel:#10243b;--white:#fff}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;font-family:Arial,sans-serif;background:var(--navy);color:var(--white)}
+header{background:#08172beF;border-bottom:1px solid #b9913c;position:sticky;top:0;z-index:10}
+.nav{max-width:1150px;margin:auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:48px;height:48px;object-fit:contain;border-radius:50%}
+.brand strong{color:var(--gold);font-size:17px}
+.brand small{display:block;color:#ddd;font-size:10px;letter-spacing:1px}
+nav{display:flex;gap:18px;align-items:center}
+nav a{color:white;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--gold)}
+.menu{display:none;background:none;border:1px solid var(--gold);color:var(--gold);padding:8px 12px;border-radius:8px}
+.hero{text-align:center;padding:75px 18px 65px;background:radial-gradient(ellipse at top,#24466a 0%,#0b1b30 48%,#071426 100%)}
+.hero img{width:100px;height:100px;object-fit:contain;border-radius:50%;margin-bottom:12px}
+.hero h1{font-size:clamp(30px,6vw,55px);color:var(--gold2);margin:8px 0}
+.hero h2{font-size:clamp(17px,3vw,24px);font-weight:400;margin:12px 0;color:white}
+.hero p{max-width:680px;margin:18px auto;color:#d4dce8;line-height:1.8}
+.btn{display:inline-block;padding:13px 23px;border-radius:30px;text-decoration:none;font-weight:bold;margin:7px;background:linear-gradient(135deg,#ffe69a,#c58b24);color:#172033}
+.btn.outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+section{max-width:1150px;margin:auto;padding:55px 18px}
+.section-title{text-align:center;color:var(--gold2);font-size:29px;margin:0 0 12px}
+.sub{text-align:center;color:#bac8d9;margin:0 auto 30px;max-width:700px;line-height:1.7}
+.about{background:#0b1b30;border-top:1px solid #243d58;border-bottom:1px solid #243d58}
+.about p{max-width:850px;margin:auto;text-align:center;color:#d3dce8;line-height:1.9}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.product{background:linear-gradient(145deg,#142b45,#0c1c30);border:1px solid #8c6c31;border-radius:16px;overflow:hidden;box-shadow:0 8px 25px #0005}
+.product img{width:100%;height:190px;object-fit:cover;background:#1b3048}
+.product-info{padding:17px}
+.product h3{color:var(--gold2);margin:0 0 9px}
+.product p{color:#c5d0df;line-height:1.6;font-size:14px;min-height:42px}
+.price{color:var(--gold);font-weight:bold;font-size:19px}
+.empty{grid-column:1/-1;text-align:center;color:#c5d0df;padding:25px}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.level{background:#10243b;border:1px solid #765c2c;border-radius:13px;padding:18px;text-align:center}
+.level h3{color:var(--gold);margin:5px}
+.level p{color:#d5deea;font-size:14px;line-height:1.6;margin:8px 0}
+.level strong{color:var(--gold2)}
+.note{text-align:center;color:#b9c7d7;font-size:13px;margin-top:20px}
+.contact{text-align:center;background:#10243b;border-radius:18px;padding:30px}
+footer{text-align:center;padding:25px 15px;background:#040d18;color:#aebbd0;font-size:13px;border-top:1px solid #5c4928}
+footer strong{color:var(--gold)}
+@media(max-width:700px){
+ nav{display:none;position:absolute;top:72px;left:0;right:0;background:#08172b;padding:18px;flex-direction:column;border-bottom:1px solid #a98235}
+ nav.show{display:flex}
+ .menu{display:block}
+ .hero{padding:55px 15px}
+ section{padding:42px 15px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="nav">
+  <div class="brand">
+   <img src="rgn-logo.jpg" alt="RGN Logo" onerror="this.style.display='none'">
+   <div><strong>ROYAL GLOBAL NETWORK</strong><small>TOGETHER FOR A BETTER FUTURE</small></div>
+  </div>
+  <button class="menu" onclick="document.querySelector('nav').classList.toggle('show')">☰ Menu</button>
+  <nav>
+   <a href="#home">Home</a>
+   <a href="#about">About</a>
+   <a href="#products">Products</a>
+   <a href="#plan">Leadership Plan</a>
+   <a href="#contact">Contact</a>
+   <a href="index.html">Login / Register</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <div class="hero" id="home">
+  <img src="rgn-logo.jpg" alt="Royal Global Network Logo" onerror="this.style.display='none'">
+  <h1>ROYAL GLOBAL NETWORK</h1>
+  <h2>Together for a Better Future</h2>
+  <p>Welcome to Royal Global Network — explore our products, discover our leadership and sales reward plan, and become part of our growing network.</p>
+  <a class="btn" href="index.html">Create Your Account</a>
+  <a class="btn outline" href="index.html">Customer Login</a>
+ </div>
+
+ <div class="about" id="about">
+  <section>
+   <h2 class="section-title">About RGN</h2>
+   <p>Royal Global Network is built around products, personal sales and leadership development. Our aim is to provide a professional platform where customers can explore products, manage their accounts and follow their progress through the RGN leadership plan.</p>
+  </section>
+ </div>
+
+ <section id="products">
+  <h2 class="section-title">Our Products</h2>
+  <p class="sub">Explore products available through Royal Global Network. Product names, pictures and prices are displayed from the RGN product catalogue.</p>
+  <div class="products" id="productList">
+   <div class="empty">Loading products...</div>
+  </div>
+ </section>
+
+ <div class="about" id="plan">
+  <section>
+   <h2 class="section-title">10 Levels Leadership &amp; Sales Reward Plan</h2>
+   <p class="sub">Grow • Achieve • Succeed</p>
+   <div class="plan-grid">
+    <div class="level"><h3>Level 1</h3><strong>Junior Associate</strong><p>Sales Target: Rs. 10,000</p><p>Reward: Rs. 300</p></div>
+    <div class="level"><h3>Level 2</h3><strong>Senior Associate</strong><p>Sales Target: Rs. 25,000</p><p>Reward: Rs. 500</p></div>
+    <div class="level"><h3>Level 3</h3><strong>Business Consultant</strong><p>Sales Target: Rs. 50,000</p><p>Reward: Rs. 1,000</p></div>
+    <div class="level"><h3>Level 4</h3><strong>Senior Consultant</strong><p>Sales Target: Rs. 100,000</p><p>Reward: Rs. 1,500</p></div>
+    <div class="level"><h3>Level 5</h3><strong>Team Leader</strong><p>Sales Target: Rs. 200,000</p><p>Reward: Rs. 2,500</p></div>
+    <div class="level"><h3>Level 6</h3><strong>Senior Team Leader</strong><p>Sales Target: Rs. 350,000</p><p>Reward: Rs. 4,000</p></div>
+    <div class="level"><h3>Level 7</h3><strong>Executive Leader</strong><p>Sales Target: Rs. 500,000</p><p>Reward: Rs. 6,000</p></div>
+    <div class="level"><h3>Level 8</h3><strong>Advanced Leadership</strong><p>Target and reward managed by RGN administration.</p></div>
+    <div class="level"><h3>Level 9</h3><strong>Advanced Leadership</strong><p>Target and reward managed by RGN administration.</p></div>
+    <div class="level"><h3>Level 10</h3><strong>Top Leadership</strong><p>Target and reward managed by RGN administration.</p></div>
+   </div>
+   <p class="note">Sales basis: Personal Verified Sales · Reward frequency: One-time. Final eligibility is subject to RGN admin verification and approval.</p>
+  </section>
+ </div>
+
+ <section id="contact">
+  <div class="contact">
+   <h2 class="section-title">Join Royal Global Network</h2>
+   <p class="sub">Create your account or log in to access your RGN dashboard.</p>
+   <a class="btn" href="index.html">Register / Login</a>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <strong>ROYAL GLOBAL NETWORK</strong><br>
+ Together for a Better Future<br><br>
+ © <span id="year"></span> Royal Global Network. All Rights Reserved.
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+const SUPABASE_URL = "https://raahpaddjaordalhlmkr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadProducts(){
+ const list = document.getElementById("productList");
+ const {data, error} = await db.from("rgn_products").select("*").order("created_at",{ascending:false});
+
+ if(error){
+  list.innerHTML = '<div class="empty">Products are temporarily unavailable. Please check again later.</div>';
+  console.error(error);
+  return;
+ }
+
+ if(!data || data.length === 0){
+  list.innerHTML = '<div class="empty">New products will be displayed here soon.</div>';
+  return;
+ }
+
+ list.innerHTML = "";
+ data.forEach(product => {
+  const card = document.createElement("article");
+  card.className = "product";
+
+  if(product.image_url){
+   const img = document.createElement("img");
+   img.src = product.image_url;
+   img.alt = product.name || "RGN Product";
+   img.loading = "lazy";
+   card.appendChild(img);
+  }
+
+  const info = document.createElement("div");
+  info.className = "product-info";
+
+  const name = document.createElement("h3");
+  name.textContent = product.name || "RGN Product";
+
+  const description = document.createElement("p");
+  description.textContent = product.description || "Discover this product from Royal Global Network.";
+
+  const price = document.createElement("div");
+  price.className = "price";
+  price.textContent = product.price != null ? "Rs. " + Number(product.price).toLocaleString("en-PK") : "Price available soon";
+
+  info.append(name, description, price);
+  card.appendChild(info);
+  list.appendChild(card);
+ });
+}
+loadProducts();
+</script>
+</body>
+</html>
