@@ -627,7 +627,95 @@ async function loadTable(table,elementId){
  box.innerHTML="<table><tr>"+columns.map(c=>`<th>${safe(c)}</th>`).join("")+"</tr>"+
  data.map(row=>"<tr>"+columns.map(c=>`<td>${safe(typeof row[c]==="object"&&row[c]!==null?JSON.stringify(row[c]):row[c]??"—")}</td>`).join("")+"</tr>").join("")+"</table>";
 }
+async function loadWithdrawals(){
+ const box=el("withdrawalsData");
+ box.textContent="Loading withdrawals...";
 
+ const {data,error}=await db.from("rgn_withdrawals")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(200);
+
+ if(error){
+  box.textContent="Error: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No withdrawal requests found.";
+  return;
+ }
+
+ box.innerHTML="<table><tr>"+
+ "<th>Customer ID</th><th>Amount</th><th>Method</th>"+
+ "<th>Account Number</th><th>Status</th><th>Admin Note</th><th>Action</th></tr>"+
+ data.map(function(w){
+  let action="";
+  if(w.status==="pending"){
+   action='<button data-w-approve="'+safe(w.id)+'">Approve</button> '+
+    '<button data-w-reject="'+safe(w.id)+'">Reject</button>';
+  }else if(w.status==="approved"){
+   action='<button data-w-paid="'+safe(w.id)+'">Mark Paid</button>';
+  }else{
+   action=safe(w.status||"—");
+  }
+
+  return "<tr>"+
+   "<td>"+safe(w.customer_id)+"</td>"+
+   "<td>"+money(w.amount)+"</td>"+
+   "<td>"+safe(w.payment_method||"—")+"</td>"+
+   "<td>"+safe(w.account_number||"—")+"</td>"+
+   "<td>"+safe(w.status||"pending")+"</td>"+
+   "<td>"+safe(w.admin_note||"—")+"</td>"+
+   "<td>"+action+"</td></tr>";
+ }).join("")+"</table>";
+
+ box.querySelectorAll("[data-w-approve]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   updateWithdrawal(btn.getAttribute("data-w-approve"),"approved");
+  });
+ });
+
+ box.querySelectorAll("[data-w-reject]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   updateWithdrawal(btn.getAttribute("data-w-reject"),"rejected");
+  });
+ });
+
+ box.querySelectorAll("[data-w-paid]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   updateWithdrawal(btn.getAttribute("data-w-paid"),"paid");
+  });
+ });
+}
+
+async function updateWithdrawal(id,status){
+ let note="";
+
+ if(status==="rejected"){
+  note=prompt("Enter withdrawal rejection reason:");
+  if(note===null)return;
+  if(!note.trim()){
+   alert("Rejection reason is required.");
+   return;
+  }
+ }else{
+  if(!confirm("Update withdrawal status to "+status+"?"))return;
+  note=status==="paid"?"Payment sent by admin.":"Withdrawal approved by admin.";
+ }
+
+ const {error}=await db.from("rgn_withdrawals")
+  .update({status:status,admin_note:note})
+  .eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ alert("Withdrawal status updated.");
+ await loadWithdrawals();
+  }
 async function loadPayments(){
  const box=el("paymentsData");
  box.textContent="Loading payment requests...";
