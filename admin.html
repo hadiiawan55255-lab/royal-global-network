@@ -889,7 +889,80 @@ async function updatePaymentRequest(id,status){
  alert("Payment request updated.");
  await loadPayments();
 }
+async function loadLevels(){
+ const box=el("levelsData");
+ box.textContent="Loading 10 Levels...";
 
+ const {data,error}=await db.from("rgn_rank_plan")
+  .select("level,rank_name,sales_target,reward")
+  .order("level");
+
+ if(error){
+  box.textContent="Error: "+error.message;
+  return;
+ }
+
+ if(!data||data.length!==10){
+  box.textContent="Database میں 10 لیولز موجود نہیں۔ موجودہ ریکارڈز: "+(data||[]).length;
+  return;
+ }
+
+ box.innerHTML=data.map(function(r){
+  return `
+   <div class="panel">
+    <h3>Level ${safe(r.level)}</h3>
+    <label>Level Name</label>
+    <input data-rank="${safe(r.level)}" value="${safe(r.rank_name)}">
+    <label>Personal Verified Sales Target (Rs.)</label>
+    <input type="number" min="0" data-target="${safe(r.level)}" value="${safe(r.sales_target)}">
+    <label>One-Time Reward (Rs.)</label>
+    <input type="number" min="0" data-reward="${safe(r.level)}" value="${safe(r.reward)}">
+   </div>
+  `;
+ }).join("");
+}
+
+async function saveLevels(){
+ const box=el("levelsData");
+ const message=el("levelsMessage");
+ const names=box.querySelectorAll("[data-rank]");
+ const targets=box.querySelectorAll("[data-target]");
+ const rewards=box.querySelectorAll("[data-reward]");
+
+ if(names.length!==10||targets.length!==10||rewards.length!==10){
+  message.textContent="Pehle 10 Levels load karein.";
+  return;
+ }
+
+ if(!confirm("Kya aap tamam 10 Levels ki settings save karna chahte hain?"))return;
+
+ message.textContent="Saving Levels...";
+
+ for(let i=0;i<10;i++){
+  const level=Number(names[i].dataset.rank);
+  const rank_name=names[i].value.trim();
+  const sales_target=Number(targets[i].value);
+  const reward=Number(rewards[i].value);
+
+  if(!rank_name||!Number.isFinite(sales_target)||sales_target<0||
+     !Number.isFinite(reward)||reward<0){
+   message.textContent="Level "+level+" ki information check karein.";
+   return;
+  }
+
+  const {error}=await db.from("rgn_rank_plan")
+   .update({rank_name,sales_target,reward})
+   .eq("level",level);
+
+  if(error){
+   message.textContent="Level "+level+" Error: "+error.message;
+   return;
+  }
+ }
+
+ message.textContent="All 10 Levels saved successfully!";
+ await loadLevels();
+}
 async function sendNotification(){
  const customer=el("notificationCustomer").value.trim();
  const message=el("notificationMessage").value.trim();
