@@ -626,7 +626,85 @@ async function loadTable(table,elementId){
 }
 
 async function loadPayments(){
- await loadTable("rgn_payment_requests","paymentsData");
+ const box=el("paymentsData");
+ box.textContent="Loading payment requests...";
+
+ const {data,error}=await db.from("rgn_payment_requests")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(200);
+
+ if(error){
+  box.textContent="Error: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No payment requests found.";
+  return;
+ }
+
+ box.innerHTML="<table><tr>"+
+ "<th>Customer ID</th><th>Amount</th><th>Method</th>"+
+ "<th>Transaction ID</th><th>Status</th><th>Admin Note</th><th>Action</th></tr>"+
+ data.map(function(p){
+  let action="";
+  if(p.status==="pending"){
+   action='<button data-pay-approve="'+safe(p.id)+'">Approve</button> '+
+    '<button data-pay-reject="'+safe(p.id)+'">Reject</button>';
+  }else{
+   action=safe(p.status);
+  }
+
+  return "<tr>"+
+   "<td>"+safe(p.customer_id)+"</td>"+
+   "<td>"+money(p.amount)+"</td>"+
+   "<td>"+safe(p.payment_method)+"</td>"+
+   "<td>"+safe(p.transaction_id||"—")+"</td>"+
+   "<td>"+safe(p.status||"pending")+"</td>"+
+   "<td>"+safe(p.admin_note||"—")+"</td>"+
+   "<td>"+action+"</td></tr>";
+ }).join("")+"</table>";
+
+ box.querySelectorAll("[data-pay-approve]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   updatePaymentRequest(btn.getAttribute("data-pay-approve"),"approved");
+  });
+ });
+
+ box.querySelectorAll("[data-pay-reject]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   updatePaymentRequest(btn.getAttribute("data-pay-reject"),"rejected");
+  });
+ });
+}
+
+async function updatePaymentRequest(id,status){
+ let note="";
+
+ if(status==="rejected"){
+  note=prompt("Enter rejection reason:");
+  if(note===null)return;
+  if(!note.trim()){
+   alert("Rejection reason is required.");
+   return;
+  }
+ }else{
+  if(!confirm("Approve this payment request?"))return;
+  note="Payment request approved by admin.";
+ }
+
+ const {error}=await db.from("rgn_payment_requests")
+  .update({status:status,admin_note:note})
+  .eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ alert("Payment request updated.");
+ await loadPayments();
 }
 
 async function sendNotification(){
