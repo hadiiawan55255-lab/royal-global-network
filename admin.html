@@ -122,6 +122,7 @@ th{color:var(--gold)}
  <button onclick="showSection('payments')">🧾 Payment Requests</button>
  <button onclick="showSection('notifications')">🔔 Notifications</button>
  <button onclick="showSection('levels')">👑 Manage 10 Levels</button>
+ <button onclick="showSection('packages')">📦 Manage Packages</button>
  <button onclick="showSection('settings')">⚙️ Settings</button>
  <button onclick="logout()">🚪 Logout</button>
 </div>
@@ -268,6 +269,19 @@ th{color:var(--gold)}
  <button onclick="saveLevels()">Save All Changes</button>
  <p id="levelsMessage" class="status"></p>
 </section>
+ <section id="packages" class="section hidden">
+ <h2>📦 Manage RGN Packages</h2>
+ <p class="muted">Manage five packages and their five-generation commissions.</p>
+
+ <div id="packagesData" class="panel">
+  Loading Packages...
+ </div>
+
+ <button onclick="loadPackages()">↻ Refresh Packages</button>
+ <button onclick="savePackages()">💾 Save All Package Settings</button>
+
+ <p id="packagesMessage" class="status"></p>
+ </section>
 <section id="settings" class="section hidden">
  <h2>Admin Settings</h2>
  <div class="panel">
@@ -328,6 +342,7 @@ function showSection(id,btn){
  if(id==="paymentHistory")loadCustomerPayments();
  if(id==="products")loadProducts();
  if(id==="levels")loadLevels();
+ if(id==="packages")loadPackages();
 }
 async function logout(){
  if(db)await db.auth.signOut();
@@ -838,6 +853,146 @@ async function deleteProduct(id){
  await refreshDashboard();
 }
  
+
+async function loadPackages(){
+ const box=el("packagesData");
+ box.textContent="Loading packages...";
+
+ const {data:packages,error}=await db
+  .from("rgn_packages")
+  .select("*")
+  .order("sort_order");
+
+ if(error){
+  box.textContent="Error: "+error.message;
+  return;
+ }
+
+ const {data:commissions,error:commissionError}=await db
+  .from("rgn_package_generation_commissions")
+  .select("*");
+
+ if(commissionError){
+  box.textContent="Commission error: "+commissionError.message;
+  return;
+ }
+
+ box.innerHTML=(packages||[]).map(function(p){
+  const rows=(commissions||[]).filter(c=>c.package_id===p.id);
+
+  return `
+   <div class="panel">
+    <h3>${safe(p.package_name)}</h3>
+
+    <label>Package Name</label>
+    <input id="pkg-name-${p.id}" value="${safe(p.package_name)}">
+
+    <label>Package Price (Rs.)</label>
+    <input id="pkg-price-${p.id}" type="number" min="0" step="0.01" value="${p.price}">
+
+    <label>Description</label>
+    <textarea id="pkg-desc-${p.id}">${safe(p.description||"")}</textarea>
+
+    <label>
+     <input id="pkg-active-${p.id}" type="checkbox" ${p.is_active?"checked":""}>
+     Package Active
+    </label>
+
+    <h4>Five Generation Commissions</h4>
+
+    ${[1,2,3,4,5].map(function(g){
+     const c=rows.find(x=>Number(x.generation)===g)||{};
+     return `
+      <div class="panel">
+       <strong>Generation ${g}</strong>
+       <label>Commission Amount (Rs.)</label>
+       <input id="com-amount-${p.id}-${g}" type="number" min="0" step="0.01" value="${c.commission_amount||0}">
+       <label>
+        <input id="com-active-${p.id}-${g}" type="checkbox" ${c.is_active?"checked":""}>
+        Commission Active
+       </label>
+      </div>
+     `;
+    }).join("")}
+   </div>
+  `;
+ }).join("");
+
+ if(!packages||!packages.length){
+  box.textContent="No packages found.";
+ }
+}
+
+async function savePackages(){
+ const message=el("packagesMessage");
+ message.textContent="Saving package settings...";
+
+ const {data:packages,error}=await db
+  .from("rgn_packages")
+  .select("*")
+  .order("sort_order");
+
+ if(error){
+  message.textContent="Error: "+error.message;
+  return;
+ }
+
+ for(const p of packages){
+  const name=el("pkg-name-"+p.id).value.trim();
+  const price=Number(el("pkg-price-"+p.id).value);
+  const description=el("pkg-desc-"+p.id).value.trim();
+  const active=el("pkg-active-"+p.id).checked;
+
+  if(!name||!Number.isFinite(price)||price<0){
+   message.textContent="Please enter a valid package name and price.";
+   return;
+  }
+
+  const {error:packageError}=await db
+   .from("rgn_packages")
+   .update({
+    package_name:name,
+    price:price,
+    description:description,
+    is_active:active,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",p.id);
+
+  if(packageError){
+   message.textContent="Package save error: "+packageError.message;
+   return;
+  }
+
+  for(let g=1;g<=5;g++){
+   const amount=Number(el("com-amount-"+p.id+"-"+g).value);
+   const commissionActive=el("com-active-"+p.id+"-"+g).checked;
+
+   if(!Number.isFinite(amount)||amount<0){
+    message.textContent="Invalid commission amount in "+name+", Generation "+g;
+    return;
+   }
+
+   const {error:commissionError}=await db
+    .from("rgn_package_generation_commissions")
+    .update({
+     commission_amount:amount,
+     is_active:commissionActive,
+     updated_at:new Date().toISOString()
+    })
+    .eq("package_id",p.id)
+    .eq("generation",g);
+
+   if(commissionError){
+    message.textContent="Commission save error: "+commissionError.message;
+    return;
+   }
+  }
+ }
+
+ message.textContent="All five package settings saved successfully!";
+ await loadPackages();
+}
 
 async function loadTable(table,elementId){
  const box=el(elementId);
