@@ -469,18 +469,25 @@ async function loadCustomers(){
 }
 
 async function approveCustomer(id){
- if(!confirm("Approve this customer?"))return;
+ if(!confirm("Approve this customer and distribute eligible five-generation package commissions?"))return;
 
- const result=await db.from("rgn_profiles")
-  .update({approval_status:"approved"})
-  .eq("id",id);
+ const {data,error}=await db.rpc(
+  "rgn_admin_approve_customer_and_distribute",
+  {p_member_id:id}
+ );
 
- if(result.error){
-  alert(result.error.message);
+ if(error){
+  alert("Approval error: "+error.message);
   return;
  }
 
- alert("Customer approved.");
+ if(data && data.status==="already_approved"){
+  alert("This customer is already approved. No duplicate commission was created.");
+ }else{
+  const count=Number(data?.commissions_created||0);
+  alert("Customer approved. "+count+" generation commission(s) credited to eligible uplines.");
+ }
+
  await loadCustomers();
  await refreshDashboard();
 }
