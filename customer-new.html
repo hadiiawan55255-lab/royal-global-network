@@ -165,6 +165,86 @@ async function getRows(table,column){
  let q=db.from(table).select("*").limit(200);if(column)q=q.eq(column,user.id);
  const {data,error}=await q;if(error){console.warn(table,error.message);return []}return data||[];
 }
+ async function loadMyPackage(){
+ const box=document.getElementById("myPackageCard");
+ box.replaceChildren();
+
+ const {data,error}=await db.from("rgn_member_packages")
+ .select("package_name,package_price,status,selected_at,approved_at")
+ .eq("customer_id",user.id)
+ .maybeSingle();
+
+ const kicker=document.createElement("div");
+ kicker.className="package-kicker";
+ kicker.textContent="👑 RGN MEMBERSHIP";
+
+ if(error){
+  box.appendChild(kicker);
+  const p=document.createElement("p");
+  p.className="package-note";
+  p.textContent="Package details could not be loaded. Please refresh or contact Admin.";
+  box.appendChild(p);
+  console.warn("Package load:",error.message);
+  return;
+ }
+
+ if(!data){
+  box.appendChild(kicker);
+  const n=document.createElement("div");
+  n.className="package-name";
+  n.textContent="No Package Selected";
+  box.appendChild(n);
+  const p=document.createElement("p");
+  p.className="package-note";
+  p.textContent="Your selected package will appear here after registration.";
+  box.appendChild(p);
+  return;
+ }
+
+ const status=String(data.status||"pending");
+ const top=document.createElement("div");
+ top.className="package-top";
+ top.appendChild(kicker);
+
+ const badge=document.createElement("span");
+ badge.className="package-status";
+ badge.textContent=status.replaceAll("_"," ");
+ top.appendChild(badge);
+ box.appendChild(top);
+
+ const name=document.createElement("div");
+ name.className="package-name";
+ name.textContent=data.package_name||"RGN Package";
+ box.appendChild(name);
+
+ const price=document.createElement("p");
+ price.className="package-price";
+ price.textContent="Package Price: "+money(data.package_price);
+ box.appendChild(price);
+
+ const meta=document.createElement("div");
+ meta.className="package-meta";
+
+ const selected=document.createElement("div");
+ selected.textContent="Selected Date";
+ const selectedValue=document.createElement("strong");
+ selectedValue.textContent=data.selected_at?new Date(data.selected_at).toLocaleDateString():"—";
+ selected.appendChild(selectedValue);
+
+ const approved=document.createElement("div");
+ approved.textContent="Approval";
+ const approvedValue=document.createElement("strong");
+ approvedValue.textContent=status.toLowerCase()==="approved"?(data.approved_at?new Date(data.approved_at).toLocaleDateString():"Approved"):"Waiting for Admin";
+ approved.appendChild(approvedValue);
+
+ meta.append(selected,approved);
+ box.appendChild(meta);
+
+ const note=document.createElement("p");
+ note.className="package-note";
+ note.textContent=status.toLowerCase()==="approved"?"Your membership package is approved.":"Your package will become active after Admin approval.";
+ box.appendChild(note);
+ }
 async function loadAll(){
  const {data:rankData,error:rankError}=await db.from("rgn_rank_plan").select("*").order("level");
 const rankBox=document.getElementById("rankList");
@@ -179,7 +259,9 @@ if(rankBox){
  });
 }
  const tables=[["commissions","rgn_commissions","customer_id"],["wallets","rgn_wallets","customer_id"],["transactions","rgn_wallet_transactions","customer_id"],["withdrawals","rgn_withdrawals","customer_id"],["orders","rgn_orders","customer_id"],["team","rgn_team","sponsor_id"],["notifications","rgn_notifications","customer_id"],["paymentRequests","rgn_payment_requests","customer_id"],["sentPayments","rgn_customer_payments","customer_id"],["products","rgn_products",null]];
- for(const [key,table,column] of tables)records[key]=await getRows(table,column);renderAll();
+for(const [key,table,column] of tables)records[key]=await getRows(table,column);
+await loadMyPackage();
+renderAll();
 }
 function renderAll(){
  const c=records.commissions||[],total=c.reduce((s,r)=>s+amountOf(r),0);
