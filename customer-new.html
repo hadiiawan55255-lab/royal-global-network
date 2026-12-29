@@ -28,6 +28,24 @@ main{max-width:850px;margin:auto;padding:14px}#message{padding:8px;color:var(--g
 .welcome{text-align:center;border:2px solid var(--gold)}.welcome h2,h2,h3{color:var(--gold)}.welcome p{color:#dbeafe;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{margin:0;color:#dbeafe;font-size:12px}.stat strong{display:block;color:var(--gold);font-size:20px;margin-top:8px}
 .section{display:none}.section.active{display:block}
+ .package-card{
+ position:relative;
+ overflow:hidden;
+ margin:14px 0 16px;
+ padding:17px;
+ border:1.5px solid #f0c75e;
+ border-radius:18px;
+ background:radial-gradient(circle at 90% 5%,#8b681c66,transparent 38%),linear-gradient(135deg,#18385e,#07162c 72%);
+ box-shadow:0 0 9px #e8bd5170,0 0 24px #d6ad5133,inset 0 0 18px #f5d36d12;
+}
+.package-kicker{color:#f6d779;font-size:11px;letter-spacing:2px;font-weight:bold}
+.package-name{font-size:25px;color:#ffe08a;font-weight:800;margin:13px 0 5px;text-shadow:0 0 13px #e8bd51aa}
+.package-price{font-size:21px;color:#fff;margin:0 0 12px;font-weight:bold}
+.package-status{padding:6px 10px;border:1px solid #e8bd51;border-radius:30px;color:#f8dc8c;font-size:11px;font-weight:bold;text-transform:uppercase}
+.package-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.package-meta{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #e8bd5155;color:#dbeafe;font-size:12px}
+.package-meta strong{display:block;color:#f6d779;margin-top:4px}
+.package-note{font-size:11px;color:#cbd5e1;margin:11px 0 0}
 .menu-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.menu-list button{min-height:68px;text-align:left;background:linear-gradient(110deg,#102b50,#06152b);color:white;border:1px solid #2871bd;border-radius:11px;font-size:15px;padding:12px;box-shadow:0 0 7px #1268b8}.menu-list button span{font-size:22px;margin-right:7px}
 button{cursor:pointer;font-weight:bold}.action{background:linear-gradient(135deg,#f5d36d,#bd8b23);color:#071426;border:0;border-radius:9px;padding:13px 15px}
 input,select{width:100%;padding:13px;margin:7px 0 13px;background:#06152b;color:white;border:1px solid #bd963e;border-radius:9px;font-size:14px}label{font-size:13px;color:var(--gold)}
