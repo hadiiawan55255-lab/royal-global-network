@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,96 +6,268 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RGN Login & Registration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#071426;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:18px}
-.card{width:min(100%,430px);background:linear-gradient(145deg,#142e4c,#091a2e);border:1px solid #d6ad51;border-radius:18px;padding:26px;box-shadow:0 0 22px #d6ad5140}
-h1{text-align:center;color:#e8c46c;margin:0 0 8px}p{text-align:center;color:#c5d0df;margin:0 0 22px}
-input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #52677e;background:#071426;color:#fff;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#c99b3d,#f3d889);color:#101a28;font-size:16px;font-weight:bold}
-.switch{background:transparent;color:#f3d889;border:1px solid #d6ad51;margin-top:10px}
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#071426;color:#fff;
+ font-family:Arial,sans-serif;display:grid;place-items:center;padding:18px
+}
+.card{
+ width:min(100%,430px);background:linear-gradient(145deg,#142e4c,#091a2e);
+ border:1px solid #d6ad51;border-radius:18px;padding:26px;
+ box-shadow:0 0 22px #d6ad5140
+}
+h1{text-align:center;color:#e8c46c;margin:0 0 8px;font-size:27px}
+p{text-align:center;color:#c5d0df;margin:0 0 22px}
+input,select{
+ width:100%;padding:14px;margin:8px 0;border-radius:9px;
+ border:1px solid #52677e;background:#071426;color:#fff;font-size:16px
+}
+select option{background:#071426;color:white}
+button{
+ width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;
+ background:linear-gradient(90deg,#c99b3d,#f3d889);
+ color:#101a28;font-size:16px;font-weight:bold
+}
+button:disabled{opacity:.5}
+.switch{
+ background:transparent;color:#f3d889;
+ border:1px solid #d6ad51;margin-top:10px
+}
 #msg{min-height:24px;text-align:center;margin-top:14px;color:#f3d889;font-size:14px}
 .hidden{display:none}
+.field-label{display:block;color:#f3d889;margin-top:13px;font-size:14px}
+.package-info{
+ border:1px solid #d6ad51;border-radius:9px;padding:12px;
+ margin-top:8px;color:#e8c46c;font-size:14px;text-align:center
+}
 </style>
 </head>
+
 <body>
 <div class="card">
-  <h1>ROYAL GLOBAL NETWORK</h1>
-  <p id="subtitle">Customer Login</p>
-  <form id="loginForm">
-    <input id="loginEmail" type="email" placeholder="Email address" required>
-    <input id="loginPassword" type="password" placeholder="Password" required>
-    <button type="submit">LOGIN</button>
-    <button class="switch" type="button" id="showSignup">Create New Customer Account</button>
-  </form>
-  <form id="signupForm" class="hidden">
-    <input id="fullName" type="text" placeholder="Full name" required>
-    <input id="phone" type="tel" placeholder="Phone number">
-    <input id="referral" type="text" placeholder="Referral code (required)" required>
-    <input id="signupEmail" type="email" placeholder="Email address" required>
-    <input id="signupPassword" type="password" placeholder="Create password (minimum 6 characters)" minlength="6" required>
-    <button type="submit">REGISTER</button>
-    <button class="switch" type="button" id="showLogin">Back to Login</button>
-  </form>
-  <div id="msg" role="status"></div>
-  <p style="text-align:center;margin-top:20px">
+
+<h1>ROYAL GLOBAL NETWORK</h1>
+<p id="subtitle">Customer Login</p>
+
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button type="submit">LOGIN</button>
+<button class="switch" type="button" id="showSignup">
+Create New Customer Account
+</button>
+</form>
+
+<form id="signupForm" class="hidden">
+
+<input id="fullName" type="text" placeholder="Full name" required>
+<input id="phone" type="tel" placeholder="Phone number">
+<input id="referral" type="text" placeholder="Referral code (required)" required>
+<input id="signupEmail" type="email" placeholder="Email address" required>
+<input id="signupPassword" type="password"
+placeholder="Create password (minimum 6 characters)"
+minlength="6" required>
+
+<label class="field-label" for="packageSelect">
+Select Membership Package
+</label>
+
+<select id="packageSelect">
+<option value="">Free Registration - Rs. 0</option>
+</select>
+
+<div id="packageInfo" class="package-info">
+Free Registration selected. No package commission.
+</div>
+
+<button type="submit" id="registerBtn">REGISTER</button>
+
+<button class="switch" type="button" id="showLogin">
+Back to Login
+</button>
+
+</form>
+
+<div id="msg" role="status"></div>
+
+<p style="text-align:center;margin-top:20px">
 Need Help? Contact us on WhatsApp
 <a href="https://wa.me/923151956814" target="_blank"
-style="color:#f3d889">
-0315 1956814
-</a>
-  </p>
+style="color:#f3d889">0315 1956814</a>
+</p>
+
 </div>
+
 <script>
 const SUPABASE_URL = "https://raahpaddjaordalhlmkr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WzKvbta1R-pxDdZA_ofQGQ_wvDUxzjQ";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-function message(t){$("msg").textContent=t}
-  // Auto-fill referral code from invitation link
-const referralFromLink = new URLSearchParams(window.location.search).get("ref");
-if (referralFromLink) {
-  $("referral").value = referralFromLink.trim();
-  signupMode(true);
+
+function message(t){
+ $("msg").textContent=t;
 }
+
 function signupMode(on){
-  $("loginForm").classList.toggle("hidden",on);
-  $("signupForm").classList.toggle("hidden",!on);
-  $("subtitle").textContent=on?"Create Customer Account":"Customer Login";
-  message("");
+ $("loginForm").classList.toggle("hidden",on);
+ $("signupForm").classList.toggle("hidden",!on);
+ $("subtitle").textContent=on
+ ? "Create Customer Account":"Customer Login";
+ message("");
+ if(on) loadPackages();
 }
+
+// Load active packages from Supabase
+async function loadPackages(){
+
+ const select=$("packageSelect");
+ const info=$("packageInfo");
+
+ select.innerHTML='<option value="">Free Registration - Rs. 0</option>';
+
+ const {data,error}=await db
+ .from("rgn_packages")
+ .select("package_code,package_name,price")
+ .eq("is_active",true)
+ .order("price",{ascending:true});
+
+ if(error){
+   info.textContent="Packages could not load. Free Registration is available.";
+   return;
+ }
+
+ (data||[]).forEach(pkg=>{
+   const option=document.createElement("option");
+   option.value=pkg.package_code;
+   option.textContent=pkg.package_name+" - Rs. "+
+     Number(pkg.price).toLocaleString("en-PK");
+   option.dataset.name=pkg.package_name;
+   option.dataset.price=pkg.price;
+   select.appendChild(option);
+ });
+
+ updatePackageInfo();
+}
+
+function updatePackageInfo(){
+ const select=$("packageSelect");
+ const option=select.options[select.selectedIndex];
+
+ if(!select.value){
+   $("packageInfo").textContent=
+   "Free Registration selected. No package commission.";
+ }else{
+   $("packageInfo").textContent=
+   option.dataset.name+" selected | Price: Rs. "+
+   Number(option.dataset.price).toLocaleString("en-PK")+
+   " | Package approval required.";
+ }
+}
+
+$("packageSelect").addEventListener("change",updatePackageInfo);
+
+const referralFromLink=
+ new URLSearchParams(window.location.search).get("ref");
+
+if(referralFromLink){
+ $("referral").value=referralFromLink.trim();
+ signupMode(true);
+}
+
 $("showSignup").onclick=()=>signupMode(true);
 $("showLogin").onclick=()=>signupMode(false);
 
+// Registration
 $("signupForm").addEventListener("submit",async e=>{
-  e.preventDefault(); message("Creating your account...");
-  const full_name=$("fullName").value.trim();
-  const email=$("signupEmail").value.trim();
-  const password=$("signupPassword").value;
-  const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{data:{full_name,name:full_name,phone:$("phone").value.trim(),referral_code:$("referral").value.trim()}}
-  });
-  if(error){message(error.message);return}
-  message(data.session
-    ? "Registration successful. Your account is pending admin approval."
-    : "Registration submitted. Check your email to confirm your account, then wait for admin approval.");
-  $("signupForm").reset();
+ e.preventDefault();
+
+ const btn=$("registerBtn");
+ btn.disabled=true;
+ message("Creating your account...");
+
+ try{
+   const full_name=$("fullName").value.trim();
+   const email=$("signupEmail").value.trim();
+   const password=$("signupPassword").value;
+   const package_code=$("packageSelect").value;
+
+   const {data,error}=await db.auth.signUp({
+     email,
+     password,
+     options:{
+       data:{
+         full_name,
+         name:full_name,
+         phone:$("phone").value.trim(),
+         referral_code:$("referral").value.trim(),
+         package_code:package_code
+       }
+     }
+   });
+
+   if(error){
+     message(error.message);
+     return;
+   }
+
+   $("signupForm").reset();
+   $("packageSelect").value="";
+   updatePackageInfo();
+
+   if(data.session){
+     message("Registration successful. Waiting for Admin approval.");
+   }else{
+     message("Registration submitted. Confirm your email if requested, then wait for Admin approval.");
+   }
+
+ }catch(err){
+   message(err.message||"Registration failed.");
+ }finally{
+   btn.disabled=false;
+ }
 });
 
+// Login
 $("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault(); message("Signing in...");
-  const {data,error}=await db.auth.signInWithPassword({
-    email:$("loginEmail").value.trim(),password:$("loginPassword").value
-  });
-  if(error){message(error.message);return}
-  const {data:profile,error:profileError}=await db.from("rgn_profiles")
-    .select("role,approval_status").eq("id",data.user.id).single();
-  if(profileError){message("Profile not found. Please contact admin.");return}
-  if(profile.role==="admin"){location.href="admin.html";return}
-  if(profile.role==="customer" && profile.approval_status==="approved"){
-    location.href="customer-new.html";return
-  }
-  message("Your account is waiting for admin approval.");
+ e.preventDefault();
+ message("Signing in...");
+
+ const {data,error}=await db.auth.signInWithPassword({
+   email:$("loginEmail").value.trim(),
+   password:$("loginPassword").value
+ });
+
+ if(error){
+   message(error.message);
+   return;
+ }
+
+ const {data:profile,error:profileError}=await db
+ .from("rgn_profiles")
+ .select("role,approval_status")
+ .eq("id",data.user.id)
+ .single();
+
+ if(profileError){
+   message("Profile not found. Please contact admin.");
+   return;
+ }
+
+ if(profile.role==="admin"){
+   location.href="admin.html";
+   return;
+ }
+
+ if(profile.role==="customer" &&
+    profile.approval_status==="approved"){
+   location.href="customer-new.html";
+   return;
+ }
+
+ message("Your account is waiting for admin approval.");
 });
 </script>
 </body>
